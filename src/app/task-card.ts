@@ -4,6 +4,7 @@ import { Task, themeHue } from './models';
 /** One task chip. The parent puts `cdkDrag` on this element, so it must stay a real element in the drop list. */
 @Component({
   selector: 'app-task-card',
+  host: { '(contextmenu)': '$event.preventDefault()' },
   template: `
     <div class="task" [class.done]="task().done" [attr.data-color]="task().color">
       @if (task().time) {
@@ -37,7 +38,10 @@ import { Task, themeHue } from './models';
       line-height: 1.3;
       overflow-wrap: anywhere;
       cursor: grab;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
     .task:hover { background: var(--primary-soft); }
     .task.done {

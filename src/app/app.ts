@@ -27,8 +27,8 @@ export class App {
   private readonly dialog = inject(Dialog);
 
   protected readonly INBOX = INBOX;
-  /** Touch: hold 200 ms before a drag starts, so the page can still scroll */
-  protected readonly dragDelay = { touch: 200, mouse: 0 };
+  /** Touch: hold briefly before a drag starts, so the page can still scroll */
+  protected readonly dragDelay = { touch: 150, mouse: 0 };
 
   /** Any day of the week being shown */
   private readonly anchor = signal(new Date());
