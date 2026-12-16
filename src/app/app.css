@@ -1,5 +1,7 @@
 :host {
-  display: block;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
 }
 
 /* Top bar */
@@ -22,10 +24,6 @@
   font-size: 1.05rem;
   font-weight: 700;
 }
-.theme-btn {
-  margin-left: auto;
-}
-
 /* Shared small icon buttons (top bar + week arrows) */
 .icon-btn {
   display: grid;
@@ -52,6 +50,7 @@
 }
 
 .page {
+  flex: 1 0 auto;
   max-width: 1480px;
   margin: 0 auto;
   padding: 1.25rem 1rem 3rem;

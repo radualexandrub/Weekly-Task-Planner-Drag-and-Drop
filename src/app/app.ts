@@ -1,8 +1,9 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { addDays, isKey, isoWeek, parseKey, startOfWeek, toKey } from './date-utils';
 import { TaskDialog, TaskDialogData } from './dialog/task-dialog';
+import { Footer } from './footer';
 import { INBOX } from './models';
 import { PlannerStore } from './planner-store';
 import { TaskCard } from './task-card';
@@ -15,22 +16,9 @@ interface DayView {
   weekend: boolean;
 }
 
-type Theme = 'light' | 'dark';
-const THEME_KEY = 'weekly-planner-theme';
-
-function initialTheme(): Theme {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    /* ignore */
-  }
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
 @Component({
   selector: 'app-root',
-  imports: [CdkDrag, CdkDropList, CdkDropListGroup, TaskCard],
+  imports: [CdkDrag, CdkDropList, CdkDropListGroup, TaskCard, Footer],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -80,19 +68,6 @@ export class App {
   private justDragged = false;
   private toastTimer?: ReturnType<typeof setTimeout>;
 
-  protected readonly theme = signal<Theme>(initialTheme());
-
-  constructor() {
-    effect(() => {
-      document.documentElement.dataset['theme'] = this.theme();
-      try {
-        localStorage.setItem(THEME_KEY, this.theme());
-      } catch {
-        /* ignore */
-      }
-    });
-  }
-
   // ---- Week navigation ----
   protected shift(weeks: number): void {
     this.anchor.update((d) => addDays(d, weeks * 7));
@@ -102,9 +77,6 @@ export class App {
   }
   protected jump(value: string): void {
     if (isKey(value)) this.anchor.set(parseKey(value));
-  }
-  protected toggleTheme(): void {
-    this.theme.update((t) => (t === 'dark' ? 'light' : 'dark'));
   }
 
   // ---- Drag & drop ----

@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  margin-top: auto;
+}
+
+.footer-separator {
+  margin: 1rem 0;
+}
+
+.footer {
+  padding-top: 0.75rem;
+  padding-right: 1rem;
+  padding-bottom: 1rem;
+  padding-left: 1rem;
+  background-color: color-mix(in srgb, var(--primary), black 10%);
+  box-shadow: -2px -3px 8px rgb(0 0 0 / 0.1);
+  color: var(--font-opposite-color);
+  text-align: center;
+}
+
+.footer p {
+  margin: 0.35rem 0;
+}
+
+.footer a {
+  color: var(--font-opposite-color);
+}
+
+.footer a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.footer fa-icon {
+  cursor: pointer;
+  font-size: 1.5em;
+}
+
+.theme-toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+@media screen and (max-width: 480px) {
+  .footer {
+    font-size: 0.9em;
+  }
+}
