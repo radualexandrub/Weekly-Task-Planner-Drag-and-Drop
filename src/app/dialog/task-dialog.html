@@ -1,0 +1,95 @@
+<header class="frame-head">
+  <div>
+    <h2>{{ editing ? 'Edit task' : 'Add task(s)' }}</h2>
+    <p class="sub">{{ subtitle() }}</p>
+  </div>
+  <button type="button" class="close" aria-label="Close without saving" (click)="cancel()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+</header>
+
+<div class="frame-body">
+  <div class="field">
+    <h3><label for="task-date">Date</label></h3>
+    <input id="task-date" type="date" class="date" [ngModel]="date()" (ngModelChange)="onDate($event)" />
+    <p class="hint">Leave it empty to keep the task in the Unscheduled box.</p>
+  </div>
+
+  @if (date()) {
+    <div class="field">
+      <h3>Themes <span class="count">{{ selected().length }}/{{ maxThemes }}</span></h3>
+      <div class="themes">
+        @for (theme of themes; track theme) {
+          <button
+            type="button"
+            class="chip"
+            [class.selected]="selected().includes(theme)"
+            [disabled]="!selected().includes(theme) && selected().length >= maxThemes"
+            (click)="toggleTheme(theme)"
+          >
+            {{ theme }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="field">
+    <h3>Tasks <span class="count">{{ rows().length }}</span></h3>
+    @for (row of rows(); track row.id) {
+      <div class="task-row">
+        <div class="line">
+          <input
+            class="task-text"
+            type="text"
+            placeholder="What needs to be done?"
+            aria-label="Task text"
+            [(ngModel)]="row.text"
+            (keydown.enter)="onEnter($event)"
+          />
+          @if (!editing) {
+            <button type="button" class="remove-task" aria-label="Remove task" (click)="removeRow(row.id)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          }
+        </div>
+        <div class="line">
+          <input class="task-time" type="time" title="Time (optional, tasks are sorted by it)" aria-label="Time" [(ngModel)]="row.time" />
+          <select class="task-theme" title="Category (optional)" aria-label="Category" [(ngModel)]="row.theme">
+            <option value="">No category</option>
+            @for (theme of themes; track theme) {
+              <option [value]="theme">{{ theme }}</option>
+            }
+          </select>
+          <div class="swatches" role="group" aria-label="Text color">
+            @for (color of colors; track color) {
+              <button
+                type="button"
+                class="swatch"
+                [attr.data-color]="color"
+                [class.selected]="row.color === color"
+                [attr.aria-pressed]="row.color === color"
+                [attr.aria-label]="color"
+                (click)="row.color = color"
+              >
+                A
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+    @if (!editing) {
+      <button type="button" class="add-task" (click)="addRow()">+ Add another task</button>
+    }
+  </div>
+</div>
+
+<footer class="frame-foot">
+  @if (editing) {
+    <button type="button" class="danger" (click)="remove()">Delete</button>
+  }
+  <span class="spacer"></span>
+  <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+  <button type="button" class="primary" (click)="save()">Save</button>
+</footer>

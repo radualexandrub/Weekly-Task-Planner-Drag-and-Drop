@@ -1,0 +1,123 @@
+@import '@angular/cdk/overlay-prebuilt.css';
+
+:root {
+  /* Main brand colour: dark, desaturated green. Change the hue here and everything follows. */
+  --hue-primary: 140;
+  --primary: hsl(var(--hue-primary) 28% 24%);
+  --navbar-background: var(--primary);
+  --footer-background: color-mix(in srgb, var(--primary), black 10%);
+  --primary-soft: hsl(var(--hue-primary) 30% 80%);
+  --weekend-soft: hsl(var(--hue-primary) 22% 91%);
+  --font-opposite-color: #fff;
+  --surface: #fff;
+  --surface-alternate: hsl(var(--hue-primary) 14% 94%);
+  --surface-muted: #ececec;
+  --surface-disabled: #f1f3f2;
+  --surface-control: #e6ebe8;
+  --surface-header: #eef2f0;
+  --surface-overlay: rgb(255 255 255 / 0.65);
+
+  /* Task text colours */
+  --task-yellow: hsl(42 90% 36%);
+  --task-green: hsl(140 60% 26%);
+  --task-red: hsl(2 66% 40%);
+
+  --background-color: hsl(var(--hue-primary) 18% 96%);
+  --text: #1d2b25;
+  --muted: #8b958f;
+  --border: #dbe2de;
+  --danger: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --primary: hsl(var(--hue-primary) 28% 36%);
+  --navbar-background: color-mix(in srgb, var(--primary), black 25%);
+  --footer-background: color-mix(in srgb, var(--primary), black 40%);
+  --primary-soft: hsl(var(--hue-primary) 25% 25%);
+  --weekend-soft: hsl(var(--hue-primary) 17% 20%);
+  --surface: hsl(var(--hue-primary) 12% 10%);
+  --surface-alternate: hsl(var(--hue-primary) 12% 13%);
+  --surface-muted: hsl(var(--hue-primary) 10% 23%);
+  --surface-disabled: hsl(var(--hue-primary) 12% 18%);
+  --surface-control: hsl(var(--hue-primary) 18% 24%);
+  --surface-header: hsl(var(--hue-primary) 14% 20%);
+  --surface-overlay: rgb(255 255 255 / 0.12);
+  --task-yellow: hsl(48 90% 62%);
+  --task-green: hsl(140 50% 62%);
+  --task-red: hsl(2 80% 74%);
+  --background-color: hsl(var(--hue-primary) 12% 7%);
+  --text: hsl(var(--hue-primary) 12% 91%);
+  --muted: hsl(var(--hue-primary) 8% 66%);
+  --border: hsl(var(--hue-primary) 12% 28%);
+  --danger: #ffb4ab;
+  color-scheme: dark;
+}
+
+/* Any element with data-color gets --task-color for its own styles */
+[data-color='default'] { --task-color: var(--text); }
+[data-color='yellow'] { --task-color: var(--task-yellow); }
+[data-color='green'] { --task-color: var(--task-green); }
+[data-color='red'] { --task-color: var(--task-red); }
+
+* { box-sizing: border-box; }
+
+::selection {
+  background: var(--primary);
+  color: var(--font-opposite-color);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--background-color);
+  color: var(--text);
+  font: 15px/1.5 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  transition: background 100ms ease-in;
+}
+
+app-root {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+/* Shared by the page and by dialogs (which live outside app-root) */
+button {
+  font: inherit;
+  cursor: pointer;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+app-task-card:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.cdk-dialog-container:focus {
+  outline: none;
+}
+
+/* Drag & drop: the preview and placeholder live outside the component, so they are styled globally */
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  opacity: 0.95;
+  cursor: grabbing;
+}
+.cdk-drag-placeholder {
+  opacity: 0.25;
+}
+.cdk-drag-animating,
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 220ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

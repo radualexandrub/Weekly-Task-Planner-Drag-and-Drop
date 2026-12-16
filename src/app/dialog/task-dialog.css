@@ -1,0 +1,236 @@
+/* The modal frame: green header, scrolling body, footer with Cancel / Save */
+:host {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 94vw);
+  max-height: 90vh;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.4);
+  color: var(--text);
+}
+.frame-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--primary);
+  color: var(--font-opposite-color);
+}
+.frame-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.sub {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.close {
+  display: grid;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.4rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+.close:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+.close svg,
+.remove-task svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+.frame-body {
+  flex: 1 1 auto;
+  padding: 0.25rem 1.25rem 1rem;
+  overflow-y: auto;
+}
+.frame-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.spacer {
+  flex: 1;
+}
+
+.field {
+  margin-top: 1rem;
+}
+h3 {
+  margin: 0 0 0.5rem;
+  color: var(--primary);
+  font-size: 0.95rem;
+}
+.count {
+  margin-left: 0.35rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.hint {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+input,
+select {
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Themes: toggle chips */
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chip {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-control);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+.chip:hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+.chip.selected {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--font-opposite-color);
+}
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Tasks: two lines per task (text + remove, then time + category + color) */
+.task-row {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.line + .line {
+  margin-top: 0.5rem;
+}
+.task-text {
+  flex: 1 1 auto;
+}
+.task-time {
+  width: 7rem;
+}
+.task-theme {
+  flex: 1 1 8rem;
+  max-width: 11rem;
+}
+.swatches {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+.swatch {
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--task-color);
+  font-weight: 700;
+}
+.swatch.selected {
+  border-color: var(--task-color);
+  background: var(--surface-control);
+}
+.remove-task {
+  display: grid;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0.4rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+.remove-task:hover {
+  background: var(--surface-control);
+  color: var(--text);
+}
+.add-task {
+  padding: 0.3rem 0.8rem;
+  border: 1px dashed var(--primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--primary);
+}
+.add-task:hover {
+  background: var(--primary-soft);
+}
+
+/* Footer buttons */
+.primary,
+.secondary,
+.danger {
+  padding: 0.5rem 1.2rem;
+  border-radius: 6px;
+}
+.primary {
+  border: 0;
+  background: var(--primary);
+  color: var(--font-opposite-color);
+}
+.primary:hover {
+  filter: brightness(1.15);
+}
+.secondary {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.secondary:hover {
+  background: var(--surface-control);
+}
+.danger {
+  border: 1px solid var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+.danger:hover {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+@media (max-width: 480px) {
+  .swatches {
+    margin-left: 0;
+  }
+}

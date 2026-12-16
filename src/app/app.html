@@ -1,0 +1,115 @@
+<header class="top-bar">
+  <div class="top-bar-inner">
+    <span class="brand">Weekly Task Planner</span>
+    <button
+      type="button"
+      class="icon-btn theme-btn"
+      [attr.aria-label]="theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+      (click)="toggleTheme()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="week-bar">
+    <input #jumper type="date" class="jump" aria-label="Go to the week of this date" [value]="anchorKey()" (change)="jump(jumper.value)" />
+    <button type="button" class="today-btn" (click)="goToday()">Today</button>
+    <h2>{{ weekTitle() }}</h2>
+    <div class="week-nav">
+      <button type="button" class="icon-btn" aria-label="Previous week" (click)="shift(-1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Next week" (click)="shift(1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- cdkDropListGroup connects every drop list below (Unscheduled, weekdays, side zones) -->
+  <div class="planner" cdkDropListGroup [class.dragging]="dragging()">
+    <section class="inbox" aria-label="Tasks without a date">
+      <div class="inbox-head">
+        <h3>Unscheduled <span class="count">{{ store.tasks(INBOX).length }}</span></h3>
+        <button type="button" class="add-btn round" aria-label="Add unscheduled task" (click)="openAdd(INBOX)">+</button>
+      </div>
+      <div
+        class="inbox-list"
+        cdkDropList
+        cdkDropListOrientation="mixed"
+        [cdkDropListData]="INBOX"
+        (cdkDropListDropped)="drop($event)"
+      >
+        @for (task of store.tasks(INBOX); track $index) {
+          <app-task-card
+            cdkDrag
+            tabindex="0"
+            [cdkDragStartDelay]="dragDelay"
+            [task]="task"
+            (cdkDragStarted)="dragging.set(true)"
+            (cdkDragEnded)="dragEnded()"
+            (click)="openEdit(INBOX, $index)"
+            (keydown.enter)="openEdit(INBOX, $index)"
+            (remove)="store.removeTask(INBOX, $index)"
+          />
+        } @empty {
+          <p class="empty">Tasks without a date wait here. Press + to add one, or drag a task in.</p>
+        }
+      </div>
+    </section>
+
+    <div class="board">
+      <div class="zone zone-prev" cdkDropList [cdkDropListData]="'prev'" [cdkDropListSortingDisabled]="true" (cdkDropListDropped)="drop($event)">
+        <span>Move to previous week</span>
+      </div>
+
+      @for (day of days(); track day.key) {
+        <section class="column" [class.today]="day.today" [class.weekend]="day.weekend">
+          <button
+            type="button"
+            class="col-head"
+            [attr.aria-label]="'Set themes or add tasks for ' + day.weekday + ' ' + day.label"
+            (click)="openAdd(day.key)"
+          >
+            <span class="dow">{{ day.weekday }}</span>
+            <span class="dom">{{ day.label }}</span>
+            <span class="col-themes">
+              @for (theme of store.themes(day.key); track theme) {
+                <span class="theme-tag" [style.--h]="hue(theme)">{{ theme }}</span>
+              } @empty {
+                <span class="no-theme">Add themes</span>
+              }
+            </span>
+          </button>
+
+          <div class="col-list" cdkDropList [cdkDropListData]="day.key" (cdkDropListDropped)="drop($event)">
+            @for (task of store.tasks(day.key); track $index) {
+              <app-task-card
+                cdkDrag
+                tabindex="0"
+                [cdkDragStartDelay]="dragDelay"
+                [task]="task"
+                (cdkDragStarted)="dragging.set(true)"
+                (cdkDragEnded)="dragEnded()"
+                (click)="openEdit(day.key, $index)"
+                (keydown.enter)="openEdit(day.key, $index)"
+                (remove)="store.removeTask(day.key, $index)"
+              />
+            }
+          </div>
+
+          <button type="button" class="add-btn" [attr.aria-label]="'Add task on ' + day.weekday + ' ' + day.label" (click)="openAdd(day.key)">+</button>
+        </section>
+      }
+
+      <div class="zone zone-next" cdkDropList [cdkDropListData]="'next'" [cdkDropListSortingDisabled]="true" (cdkDropListDropped)="drop($event)">
+        <span>Move to next week</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+@if (toast()) {
+  <div class="toast" role="status">{{ toast() }}</div>
+}
