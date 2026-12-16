@@ -3,7 +3,7 @@ import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cd
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { addDays, isKey, isoWeek, parseKey, startOfWeek, toKey } from './date-utils';
 import { TaskDialog, TaskDialogData } from './dialog/task-dialog';
-import { INBOX, themeHue } from './models';
+import { INBOX } from './models';
 import { PlannerStore } from './planner-store';
 import { TaskCard } from './task-card';
 
@@ -39,7 +39,6 @@ export class App {
   private readonly dialog = inject(Dialog);
 
   protected readonly INBOX = INBOX;
-  protected readonly hue = themeHue;
   /** Touch: hold 200 ms before a drag starts, so the page can still scroll */
   protected readonly dragDelay = { touch: 200, mouse: 0 };
 

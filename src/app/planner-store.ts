@@ -3,7 +3,6 @@ import { INBOX, PlannerData, Task, THEMES } from './models';
 
 const STORAGE_KEY = 'weekly-planner';
 const NO_TASKS: readonly Task[] = [];
-const NO_THEMES: readonly string[] = [];
 
 const byTime = (a: Task, b: Task): number =>
   a.time && b.time ? a.time.localeCompare(b.time) : a.time ? -1 : b.time ? 1 : 0;
@@ -20,8 +19,8 @@ function load(): PlannerData {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Partial<PlannerData> | null;
     if (!raw || !raw.entries || typeof raw.entries !== 'object') return empty;
     for (const entry of Object.values(raw.entries)) {
-      entry.themes ??= [];
       entry.tasks ??= [];
+      delete (entry as { themes?: unknown }).themes;
     }
     // Spread keeps any unknown top-level keys written by other apps
     return { ...raw, appId: 'weekly-planner', version: 1, entries: raw.entries, unscheduled: raw.unscheduled ?? [] };
@@ -47,10 +46,6 @@ export class PlannerStore {
   /** Tasks of a day ("YYYY-MM-DD") or of the Unscheduled box (INBOX). */
   tasks(key: string): readonly Task[] {
     return key === INBOX ? this.data().unscheduled : (this.data().entries[key]?.tasks ?? NO_TASKS);
-  }
-
-  themes(key: string): readonly string[] {
-    return this.data().entries[key]?.themes ?? NO_THEMES;
   }
 
   addTasks(key: string, tasks: Task[]): void {
@@ -82,14 +77,8 @@ export class PlannerStore {
     });
   }
 
-  setThemes(dayKey: string, themes: readonly string[]): void {
-    this.mutate((d) => {
-      (d.entries[dayKey] ??= { themes: [], tasks: [] }).themes = [...themes];
-    });
-  }
-
   private list(d: PlannerData, key: string): Task[] {
-    return key === INBOX ? d.unscheduled : (d.entries[key] ??= { themes: [], tasks: [] }).tasks;
+    return key === INBOX ? d.unscheduled : (d.entries[key] ??= { tasks: [] }).tasks;
   }
 
   private mutate(change: (d: PlannerData) => unknown): void {
@@ -99,8 +88,8 @@ export class PlannerStore {
     for (const [key, entry] of Object.entries(next.entries)) {
       entry.tasks.sort(byTime); // stable: tasks without a time keep their order, after timed ones
       // Drop empty days, but keep days that carry data from other apps (e.g. a mood)
-      const foreign = Object.keys(entry).some((k) => k !== 'themes' && k !== 'tasks');
-      if (!foreign && !entry.themes.length && !entry.tasks.length) delete next.entries[key];
+      const foreign = Object.keys(entry).some((k) => k !== 'tasks');
+      if (!foreign && !entry.tasks.length) delete next.entries[key];
     }
     this.data.set(next);
   }

@@ -1,4 +1,4 @@
-/** Day themes. They are also offered as an optional category for each task. */
+/** Task categories. */
 export const THEMES: string[] = ['Work', 'Productive', 'Clean', 'Outside', 'Groceries', 'Shopping', 'Cook', 'Bake', 'Exercise', 'Games', 'Movies', 'Social'];
 
 export const TASK_COLORS = ['default', 'yellow', 'green', 'red'] as const;
@@ -11,10 +11,11 @@ export interface Task {
   time?: string;
   /** Optional category (one of THEMES), used to group the Unscheduled box */
   theme?: string;
+  /** Stored only when true; a missing value means "not done" */
+  done?: boolean;
 }
 
 export interface DayEntry {
-  themes: string[];
   tasks: Task[];
 }
 
@@ -28,7 +29,6 @@ export interface PlannerData {
 
 /** Drop-list / dialog key for tasks that have no date yet. Day keys are "YYYY-MM-DD". */
 export const INBOX = 'inbox';
-export const MAX_DAY_THEMES = 4;
 
 /** Stable hue (0-330) per theme, used to tint theme badges. */
 export const themeHue = (theme?: string): number => Math.max(THEMES.indexOf(theme ?? ''), 0) * 30;

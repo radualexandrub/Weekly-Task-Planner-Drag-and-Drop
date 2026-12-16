@@ -13,7 +13,7 @@
   --surface-alternate: hsl(var(--hue-primary) 14% 94%);
   --surface-muted: #ececec;
   --surface-disabled: #f1f3f2;
-  --surface-control: #e6ebe8;
+  --surface-control: #f2f7f4;
   --surface-header: #eef2f0;
   --surface-overlay: rgb(255 255 255 / 0.65);
 

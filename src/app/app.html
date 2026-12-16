@@ -66,22 +66,10 @@
 
       @for (day of days(); track day.key) {
         <section class="column" [class.today]="day.today" [class.weekend]="day.weekend">
-          <button
-            type="button"
-            class="col-head"
-            [attr.aria-label]="'Set themes or add tasks for ' + day.weekday + ' ' + day.label"
-            (click)="openAdd(day.key)"
-          >
+          <div class="col-head">
             <span class="dow">{{ day.weekday }}</span>
             <span class="dom">{{ day.label }}</span>
-            <span class="col-themes">
-              @for (theme of store.themes(day.key); track theme) {
-                <span class="theme-tag" [style.--h]="hue(theme)">{{ theme }}</span>
-              } @empty {
-                <span class="no-theme">Add themes</span>
-              }
-            </span>
-          </button>
+          </div>
 
           <div class="col-list" cdkDropList [cdkDropListData]="day.key" (cdkDropListDropped)="drop($event)">
             @for (task of store.tasks(day.key); track $index) {

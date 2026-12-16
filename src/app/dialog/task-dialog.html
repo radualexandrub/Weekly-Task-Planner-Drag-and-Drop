@@ -15,25 +15,6 @@
     <p class="hint">Leave it empty to keep the task in the Unscheduled box.</p>
   </div>
 
-  @if (date()) {
-    <div class="field">
-      <h3>Themes <span class="count">{{ selected().length }}/{{ maxThemes }}</span></h3>
-      <div class="themes">
-        @for (theme of themes; track theme) {
-          <button
-            type="button"
-            class="chip"
-            [class.selected]="selected().includes(theme)"
-            [disabled]="!selected().includes(theme) && selected().length >= maxThemes"
-            (click)="toggleTheme(theme)"
-          >
-            {{ theme }}
-          </button>
-        }
-      </div>
-    </div>
-  }
-
   <div class="field">
     <h3>Tasks <span class="count">{{ rows().length }}</span></h3>
     @for (row of rows(); track row.id) {
@@ -77,6 +58,14 @@
             }
           </div>
         </div>
+        @if (editing) {
+          <div class="line">
+            <label class="done-toggle">
+              <input type="checkbox" [(ngModel)]="row.done" />
+              Mark as done
+            </label>
+          </div>
+        }
       </div>
     }
     @if (!editing) {

@@ -98,33 +98,6 @@ select {
   font: inherit;
 }
 
-/* Themes: toggle chips */
-.themes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-.chip {
-  padding: 0.3rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-control);
-  color: var(--text);
-  font-size: 0.85rem;
-}
-.chip:hover:not(:disabled) {
-  background: var(--primary-soft);
-}
-.chip.selected {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--font-opposite-color);
-}
-.chip:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 /* Tasks: two lines per task (text + remove, then time + category + color) */
 .task-row {
   margin-bottom: 0.75rem;
@@ -139,6 +112,19 @@ select {
 }
 .line + .line {
   margin-top: 0.5rem;
+}
+.done-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.done-toggle input {
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+  border: 0;
+  accent-color: var(--primary);
 }
 .task-text {
   flex: 1 1 auto;

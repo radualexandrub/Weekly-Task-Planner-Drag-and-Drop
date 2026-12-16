@@ -1,9 +1,10 @@
 # Weekly Task Planner with Drag and Drop
 
 A Kanban-style weekly planner built with Angular (standalone components, signals) and `@angular/cdk` (drag-drop + dialog).
-All data lives in the browser's `localStorage` - no backend.
 
-## Run
+All data lives in the browser's `localStorage` (no backend).
+
+## Running the app
 
 ```bash
 npm install
@@ -17,10 +18,9 @@ npm run build    # production build in dist/
 - Previous / next week arrows, a **Today** button and a date picker to jump to any week
 - **Unscheduled** box above the week for tasks without a date; tasks are grouped by their optional category
 - Drag & drop tasks between weekdays and the Unscheduled box (both directions) and reorder inside a list
-- While dragging, "previous week" / "next week" drop zones appear on both sides of the board
-  (same weekday in the adjacent week; from the Unscheduled box the task lands on that week's Monday)
-- Faint **+** button in every column opens the *Add task(s)* modal: date, day themes, multiple tasks,
-  each with optional time, optional category and text color (default / yellow / green / red)
+- While dragging, "previous week" / "next week" drop zones appear on both sides of the board (same weekday in the adjacent week; from the Unscheduled box the task lands on that week's Monday)
+- Faint **+** button in every column opens the *Add task(s)* modal: date, multiple tasks, each with optional time, optional category and text color (default / yellow / green / red)
+- Tasks can be marked as done in the Edit task modal
 - Clicking outside the modal **saves** it (Esc or Cancel discards). Click a task to edit it, hover it to delete it
 - Tasks in a weekday are sorted by time (tasks without a time come last)
 - Light / dark theme, based on the Mood Tracker styles (`src/styles.css`)
@@ -33,7 +33,6 @@ npm run build    # production build in dist/
   "version": 1,
   "entries": {
     "2026-12-09": {
-      "themes": ["Work", "Clean"],
       "tasks": [
         { "text": "WFH", "color": "red", "time": "09:00" },
         { "text": "vacuum and mopping", "color": "default", "theme": "Clean" }
@@ -44,9 +43,9 @@ npm run build    # production build in dist/
 }
 ```
 
-`entries` follows the Mood Tracker format (one entry per day). Extra, optional fields added by this app:
-`time` and `theme` on tasks, the `yellow` color, and the top-level `unscheduled` list.
-Fields written by other apps (for example a `mood` on a day) are preserved when a day is edited.
+- `entries` follows the Mood Tracker app format (one entry per day)
+- `time`, `theme`, `done`, and `color` on tasks
+- top-level in UI for `unscheduled` list
 
 ## Project layout
 
@@ -59,3 +58,9 @@ src/app/
   models.ts                        THEMES, types, constants
   date-utils.ts                    local-date helpers, ISO week number
 ```
+
+## License
+
+Copyright (c) 2026 Radu-Alexandru Bulai
+
+Released under [MIT License](./LICENSE)

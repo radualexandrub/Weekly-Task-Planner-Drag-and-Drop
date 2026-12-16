@@ -5,7 +5,7 @@ import { Task, themeHue } from './models';
 @Component({
   selector: 'app-task-card',
   template: `
-    <div class="task" [attr.data-color]="task().color">
+    <div class="task" [class.done]="task().done" [attr.data-color]="task().color">
       @if (task().time) {
         <span class="time">{{ task().time }}</span>
       }
@@ -40,6 +40,16 @@ import { Task, themeHue } from './models';
       user-select: none;
     }
     .task:hover { background: var(--primary-soft); }
+    .task.done {
+      opacity: 0.5;
+    }
+    .task.done:hover {
+      opacity: 0.8;
+    }
+    .task.done .text,
+    .task.done .time {
+      text-decoration: line-through;
+    }
     .time {
       font-size: 0.7rem;
       font-variant-numeric: tabular-nums;
