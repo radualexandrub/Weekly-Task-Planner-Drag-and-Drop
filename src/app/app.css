@@ -1,5 +1,7 @@
 :host {
   display: flex;
+  width: 100%;
+  min-width: 0;
   min-height: 100vh;
   flex-direction: column;
 }
@@ -51,6 +53,8 @@
 
 .page {
   flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
   max-width: 1480px;
   margin: 0 auto;
   padding: 1.25rem 1rem 3rem;

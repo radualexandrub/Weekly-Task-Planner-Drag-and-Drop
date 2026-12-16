@@ -2,6 +2,26 @@
 <footer class="footer">
   <div>
     <p class="icons">
+      <span class="accent-color-control">
+        <button
+          class="theme-toggle"
+          type="button"
+          (click)="onToggleAccentColor()"
+          title="Choose a custom accent color"
+          aria-label="Choose a custom accent color"
+          aria-controls="accentColorInput"
+        >
+          <fa-icon [icon]="faPaintBrush"></fa-icon>
+        </button>
+        <input
+          (input)="onChangeAccentColor($event)"
+          type="color"
+          id="accentColorInput"
+          name="accentColorInput"
+          [value]="accentColor"
+          aria-label="Accent color"
+        />
+      </span>
       <button
         class="theme-toggle"
         type="button"
