@@ -1,7 +1,7 @@
 import { Component, effect, OnInit, signal } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
-import { faMoon, faPaintBrush } from '@fortawesome/free-solid-svg-icons';
+import { faExpand, faMoon, faPaintBrush } from '@fortawesome/free-solid-svg-icons';
 
 type Theme = 'light' | 'dark';
 const THEME_KEY = 'weekly-planner-theme';
@@ -24,6 +24,7 @@ function initialTheme(): Theme {
 })
 export class Footer implements OnInit {
   readonly faGithub = faGithub;
+  readonly faExpand = faExpand;
   readonly faMoon = faMoon;
   readonly faPaintBrush = faPaintBrush;
   accentColor = '#2c4e37';
@@ -58,6 +59,16 @@ export class Footer implements OnInit {
 
   onToggleAccentColor(): void {
     document.getElementById('accentColorInput')?.click();
+  }
+
+  onToggleFullscreen(): void {
+    const fullscreenAction = document.fullscreenElement
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen();
+
+    void fullscreenAction.catch((error: unknown) => {
+      console.error('Unable to toggle fullscreen mode.', error);
+    });
   }
 
   onChangeAccentColor(colorValueEvent: Event): void {

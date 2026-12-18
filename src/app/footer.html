@@ -2,6 +2,24 @@
 <footer class="footer">
   <div>
     <p class="icons">
+      <button
+        class="theme-toggle"
+        type="button"
+        (click)="onToggleDarkTheme()"
+        title="Toggle between light/dark theme"
+        aria-label="Toggle between light and dark theme"
+      >
+        <fa-icon [icon]="faMoon"></fa-icon>
+      </button>
+      <button
+        class="theme-toggle"
+        type="button"
+        (click)="onToggleFullscreen()"
+        title="Toggle fullscreen"
+        aria-label="Toggle fullscreen"
+      >
+        <fa-icon [icon]="faExpand"></fa-icon>
+      </button>
       <span class="accent-color-control">
         <button
           class="theme-toggle"
@@ -22,15 +40,6 @@
           aria-label="Accent color"
         />
       </span>
-      <button
-        class="theme-toggle"
-        type="button"
-        (click)="onToggleDarkTheme()"
-        title="Toggle between light/dark theme"
-        aria-label="Toggle between light and dark theme"
-      >
-        <fa-icon [icon]="faMoon"></fa-icon>
-      </button>
       <a
         target="_blank"
         rel="noopener noreferrer"
