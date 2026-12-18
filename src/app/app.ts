@@ -1,6 +1,6 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { addDays, isKey, isoWeek, parseKey, startOfWeek, toKey } from './date-utils';
 import { TaskDialog, TaskDialogData } from './dialog/task-dialog';
 import { Footer } from './footer';
@@ -14,6 +14,52 @@ interface DayView {
   label: string;
   today: boolean;
   weekend: boolean;
+}
+
+interface WeekView {
+  key: string;
+  title: string;
+  days: DayView[];
+}
+
+type WeeksShown = 1 | 2;
+const WEEKS_KEY = 'weekly-planner-weeks-shown';
+
+/** Reads the saved number of visible weeks, defaulting to one when unavailable. */
+function initialWeeks(): WeeksShown {
+  try {
+    return localStorage.getItem(WEEKS_KEY) === '2' ? 2 : 1;
+  } catch {
+    return 1;
+  }
+}
+
+/** Formats the heading for a week beginning on the supplied date. */
+function weekLabel(start: Date): string {
+  const end = addDays(start, 6);
+  const fmt = (d: Date, withYear: boolean) => {
+    const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
+    if (withYear) options.year = 'numeric';
+    return d.toLocaleDateString('en-GB', options);
+  };
+  const sameYear = start.getFullYear() === end.getFullYear();
+  return `Week ${isoWeek(start)}: ${fmt(start, !sameYear)} - ${fmt(end, true)}`;
+}
+
+/** Builds the seven weekday columns and their date-specific display state. */
+function buildDays(start: Date): DayView[] {
+  const todayKey = toKey(new Date());
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(start, i);
+    const key = toKey(date);
+    return {
+      key,
+      weekday: date.toLocaleDateString('en-GB', { weekday: 'short' }),
+      label: date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+      today: key === todayKey,
+      weekend: i >= 5,
+    };
+  });
 }
 
 @Component({
@@ -34,33 +80,14 @@ export class App {
   private readonly anchor = signal(new Date());
   private readonly weekStart = computed(() => startOfWeek(this.anchor()));
   protected readonly anchorKey = computed(() => toKey(this.anchor()));
+  protected readonly weeksShown = signal<WeeksShown>(initialWeeks());
 
-  protected readonly weekTitle = computed(() => {
-    const start = this.weekStart();
-    const end = addDays(start, 6);
-    const fmt = (d: Date, withYear: boolean) => {
-      const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
-      if (withYear) options.year = 'numeric';
-      return d.toLocaleDateString('en-GB', options);
-    };
-    const sameYear = start.getFullYear() === end.getFullYear();
-    return `Week ${isoWeek(start)}: ${fmt(start, !sameYear)} - ${fmt(end, true)}`;
-  });
-
-  protected readonly days = computed<DayView[]>(() => {
-    const todayKey = toKey(new Date());
-    return Array.from({ length: 7 }, (_, i) => {
-      const date = addDays(this.weekStart(), i);
-      const key = toKey(date);
-      return {
-        key,
-        weekday: date.toLocaleDateString('en-GB', { weekday: 'short' }),
-        label: date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
-        today: key === todayKey,
-        weekend: i >= 5,
-      };
-    });
-  });
+  protected readonly weeks = computed<WeekView[]>(() =>
+    Array.from({ length: this.weeksShown() }, (_, i) => {
+      const start = addDays(this.weekStart(), 7 * i);
+      return { key: toKey(start), title: weekLabel(start), days: buildDays(start) };
+    }),
+  );
 
   // Drag state: the "previous / next week" drop zones are only shown while dragging
   protected readonly dragging = signal(false);
@@ -68,7 +95,21 @@ export class App {
   private justDragged = false;
   private toastTimer?: ReturnType<typeof setTimeout>;
 
+  constructor() {
+    effect(() => {
+      try {
+        localStorage.setItem(WEEKS_KEY, String(this.weeksShown()));
+      } catch {
+        /* storage full or blocked: keep working in memory */
+      }
+    });
+  }
+
   // ---- Week navigation ----
+  /** Sets how many consecutive weeks the planner displays. */
+  protected setWeeks(n: WeeksShown): void {
+    this.weeksShown.set(n);
+  }
   protected shift(weeks: number): void {
     this.anchor.update((d) => addDays(d, weeks * 7));
   }
@@ -92,10 +133,11 @@ export class App {
     const to = event.container.data;
 
     if (to === 'prev' || to === 'next') {
-      // Same weekday in the adjacent week; tasks from the Unscheduled box land on that week's Monday
-      const offset = to === 'prev' ? -7 : 7;
-      const base = from === INBOX ? this.weekStart() : parseKey(from);
-      const target = toKey(addDays(base, offset));
+      const weeks = this.weeks();
+      const edge = parseKey(to === 'prev' ? weeks[0].key : weeks[weeks.length - 1].key);
+      const targetWeek = addDays(edge, to === 'prev' ? -7 : 7);
+      const offset = from === INBOX ? 0 : (parseKey(from).getDay() + 6) % 7;
+      const target = toKey(addDays(targetWeek, offset));
       this.store.move(from, event.previousIndex, target, 0);
       const when = parseKey(target).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
       this.showToast(`Moved to ${when} (${to === 'prev' ? 'previous' : 'next'} week)`);

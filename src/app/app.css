@@ -92,10 +92,15 @@
 .today-btn:hover {
   background: var(--primary-soft);
 }
+.week-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+}
 .week-nav {
   display: flex;
   gap: 0.35rem;
-  margin-left: auto;
 }
 .week-nav .icon-btn {
   background: var(--primary);
@@ -103,6 +108,32 @@
 }
 .week-nav .icon-btn:hover {
   filter: brightness(1.15);
+}
+/* Segmented control for switching between 1 week and 2 weeks views */
+.segmented {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+}
+.segmented button {
+  padding: 0.35rem 0.8rem;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 600;
+}
+.segmented button:hover {
+  background: var(--primary-soft);
+}
+.segmented button.active {
+  background: var(--primary);
+  color: var(--font-opposite-color);
+}
+.week-label {
+  margin: 1.25rem 0 0.5rem;
+  color: var(--primary);
+  font-size: 1.05rem;
 }
 
 /* "+" buttons: faint until hovered */
