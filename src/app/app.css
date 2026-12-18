@@ -176,7 +176,7 @@
 @media (min-width: 900px) {
   .pools.with-common {
     /* grid-template-columns: repeat(2, minmax(0, 1fr)); */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
   }
 }
 

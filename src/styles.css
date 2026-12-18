@@ -1,9 +1,9 @@
 @import '@angular/cdk/overlay-prebuilt.css';
 
 :root {
-  /* Main brand colour: dark, desaturated green. Change the hue here and everything follows. */
-  --hue-primary: 140;
-  --primary: hsl(var(--hue-primary) 28% 24%);
+  /* Main brand colour: dark, desaturated green. Change the hue here and everything follows. */ 
+  --hue-primary: 14; 
+  --primary: hsl(var(--hue-primary) 28% 32%);
   --navbar-background: var(--primary);
   --footer-background: color-mix(in srgb, var(--primary), black 10%);
   --primary-soft: hsl(var(--hue-primary) 30% 80%);

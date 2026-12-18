@@ -27,7 +27,7 @@ export class Footer implements OnInit {
   readonly faExpand = faExpand;
   readonly faMoon = faMoon;
   readonly faPaintBrush = faPaintBrush;
-  accentColor = '#2c4e37';
+  accentColor = 'hsl(14, 28%, 32%)';
   private readonly theme = signal<Theme>(initialTheme());
 
   constructor() {
