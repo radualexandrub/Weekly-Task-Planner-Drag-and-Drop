@@ -167,9 +167,21 @@
   }
 }
 
-/* Unscheduled box */
-.inbox {
+.pools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
   margin-bottom: 1rem;
+}
+@media (min-width: 900px) {
+  .pools.with-common {
+    /* grid-template-columns: repeat(2, minmax(0, 1fr)); */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+/* Unscheduled and Common task pools */
+.inbox {
   padding: 0.25rem 1rem 1rem;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -188,6 +200,29 @@
 .inbox-head .add-btn {
   margin-left: auto;
 }
+.pill-toggle {
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.pill-toggle:hover {
+  background: var(--primary-soft);
+}
+.pill-toggle.active {
+  background: var(--primary);
+  color: var(--font-opposite-color);
+}
+.inbox-head .hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.common .inbox-list {
+  background: var(--surface-alternate);
+}
 .count {
   margin-left: 0.35rem;
   color: var(--muted);
@@ -204,8 +239,7 @@
   border-radius: 6px;
 }
 .inbox-list app-task-card {
-  flex: 0 1 15rem;
-  min-width: 9rem;
+  flex: 0 1 13.5rem;
 }
 .empty {
   margin: auto;
@@ -319,6 +353,12 @@
 @media (max-width: 700px) {
   .board {
     --gutter: 2rem;
+  }
+
+  @media (max-width: 480px) {
+    .inbox-head .hint {
+      display: none;
+    }
   }
   .week-bar h2 {
     order: 3;

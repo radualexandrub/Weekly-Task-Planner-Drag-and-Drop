@@ -4,7 +4,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { addDays, isKey, isoWeek, parseKey, startOfWeek, toKey } from './date-utils';
 import { TaskDialog, TaskDialogData } from './dialog/task-dialog';
 import { Footer } from './footer';
-import { INBOX } from './models';
+import { COMMON, INBOX } from './models';
 import { PlannerStore } from './planner-store';
 import { TaskCard } from './task-card';
 
@@ -24,6 +24,7 @@ interface WeekView {
 
 type WeeksShown = 1 | 2;
 const WEEKS_KEY = 'weekly-planner-weeks-shown';
+const COMMON_KEY = 'weekly-planner-common-visible';
 
 /** Reads the saved number of visible weeks, defaulting to one when unavailable. */
 function initialWeeks(): WeeksShown {
@@ -31,6 +32,15 @@ function initialWeeks(): WeeksShown {
     return localStorage.getItem(WEEKS_KEY) === '2' ? 2 : 1;
   } catch {
     return 1;
+  }
+}
+
+/** Reads whether the Common tasks section is visible, defaulting to hidden. */
+function initialShowCommon(): boolean {
+  try {
+    return localStorage.getItem(COMMON_KEY) === '1';
+  } catch {
+    return false;
   }
 }
 
@@ -73,6 +83,8 @@ export class App {
   private readonly dialog = inject(Dialog);
 
   protected readonly INBOX = INBOX;
+  protected readonly COMMON = COMMON;
+  protected readonly denyDrop = () => false;
   /** Touch: hold briefly before a drag starts, so the page can still scroll */
   protected readonly dragDelay = { touch: 150, mouse: 0 };
 
@@ -81,6 +93,7 @@ export class App {
   private readonly weekStart = computed(() => startOfWeek(this.anchor()));
   protected readonly anchorKey = computed(() => toKey(this.anchor()));
   protected readonly weeksShown = signal<WeeksShown>(initialWeeks());
+  protected readonly showCommon = signal(initialShowCommon());
 
   protected readonly weeks = computed<WeekView[]>(() =>
     Array.from({ length: this.weeksShown() }, (_, i) => {
@@ -103,12 +116,22 @@ export class App {
         /* storage full or blocked: keep working in memory */
       }
     });
+    effect(() => {
+      try {
+        localStorage.setItem(COMMON_KEY, this.showCommon() ? '1' : '0');
+      } catch {
+        /* storage full or blocked: keep working in memory */
+      }
+    });
   }
 
   // ---- Week navigation ----
   /** Sets how many consecutive weeks the planner displays. */
   protected setWeeks(n: WeeksShown): void {
     this.weeksShown.set(n);
+  }
+  protected toggleCommon(): void {
+    this.showCommon.update((visible) => !visible);
   }
   protected shift(weeks: number): void {
     this.anchor.update((d) => addDays(d, weeks * 7));
@@ -132,15 +155,23 @@ export class App {
     const from = event.previousContainer.data;
     const to = event.container.data;
 
+    if (to === COMMON) return;
+    const copying = from === COMMON;
+
     if (to === 'prev' || to === 'next') {
       const weeks = this.weeks();
       const edge = parseKey(to === 'prev' ? weeks[0].key : weeks[weeks.length - 1].key);
       const targetWeek = addDays(edge, to === 'prev' ? -7 : 7);
-      const offset = from === INBOX ? 0 : (parseKey(from).getDay() + 6) % 7;
+      const offset = from === INBOX || from === COMMON ? 0 : (parseKey(from).getDay() + 6) % 7;
       const target = toKey(addDays(targetWeek, offset));
-      this.store.move(from, event.previousIndex, target, 0);
+      if (copying) this.store.copyTask(from, event.previousIndex, target, 0);
+      else this.store.move(from, event.previousIndex, target, 0);
       const when = parseKey(target).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-      this.showToast(`Moved to ${when} (${to === 'prev' ? 'previous' : 'next'} week)`);
+      this.showToast(`${copying ? 'Copied' : 'Moved'} to ${when} (${to === 'prev' ? 'previous' : 'next'} week)`);
+      return;
+    }
+    if (copying) {
+      this.store.copyTask(from, event.previousIndex, to, event.currentIndex);
       return;
     }
     if (from === to && event.previousIndex === event.currentIndex) return;

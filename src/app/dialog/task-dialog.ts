@@ -3,11 +3,11 @@ import { Component, ElementRef, Injector, afterNextRender, computed, inject, sig
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs';
 import { isKey, parseKey } from '../date-utils';
-import { INBOX, TASK_COLORS, THEMES, Task, TaskColor } from '../models';
+import { COMMON, INBOX, TASK_COLORS, THEMES, Task, TaskColor } from '../models';
 import { PlannerStore } from '../planner-store';
 
 export interface TaskDialogData {
-  /** "YYYY-MM-DD" of the clicked column, or INBOX for the Unscheduled box */
+  /** "YYYY-MM-DD" of the clicked column, or INBOX / COMMON for a task pool */
   key: string;
   /** Set when editing an existing task */
   index?: number;
@@ -48,15 +48,18 @@ export class TaskDialog {
   protected readonly themes = THEMES;
   protected readonly colors = TASK_COLORS;
   protected readonly editing = this.data.index !== undefined;
+  protected readonly isCommon = this.data.key === COMMON;
 
   /** "" means: no date yet -> the task goes to the Unscheduled box */
-  protected readonly date = signal(this.data.key === INBOX ? '' : this.data.key);
+  protected readonly date = signal(isKey(this.data.key) ? this.data.key : '');
   protected readonly rows = signal<Row[]>(this.initialRows());
 
   protected readonly subtitle = computed(() =>
-    this.date()
-      ? parseKey(this.date()).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-      : 'No date yet (Unscheduled)',
+    this.isCommon
+      ? 'Repeating task: drag a copy into any day'
+      : this.date()
+        ? parseKey(this.date()).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+        : 'No date yet (Unscheduled)',
   );
 
   constructor() {
@@ -92,7 +95,7 @@ export class TaskDialog {
   protected save(): void {
     const date = this.date();
     const tasks = this.rows().filter((r) => r.text.trim()).map(toTask);
-    const target = date || INBOX;
+    const target = this.isCommon ? COMMON : date || INBOX;
 
     if (tasks.length) {
       if (this.data.index !== undefined) this.store.replaceTask(this.data.key, this.data.index, target, tasks[0]);

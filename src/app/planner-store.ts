@@ -1,5 +1,5 @@
 import { Injectable, effect, signal } from '@angular/core';
-import { INBOX, PlannerData, Task, THEMES } from './models';
+import { COMMON, INBOX, PlannerData, Task, THEMES } from './models';
 
 const STORAGE_KEY = 'weekly-planner';
 const NO_TASKS: readonly Task[] = [];
@@ -14,7 +14,7 @@ const themeRank = (t: Task): number => {
 const byTheme = (a: Task, b: Task): number => themeRank(a) - themeRank(b) || byTime(a, b);
 
 function load(): PlannerData {
-  const empty: PlannerData = { appId: 'weekly-planner', version: 1, entries: {}, unscheduled: [] };
+  const empty: PlannerData = { appId: 'weekly-planner', version: 1, entries: {}, unscheduled: [], common: [] };
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Partial<PlannerData> | null;
     if (!raw || !raw.entries || typeof raw.entries !== 'object') return empty;
@@ -22,8 +22,17 @@ function load(): PlannerData {
       entry.tasks ??= [];
       delete (entry as { themes?: unknown }).themes;
     }
+    const common = raw.common ?? [];
+    for (const task of common) delete task.done;
     // Spread keeps any unknown top-level keys written by other apps
-    return { ...raw, appId: 'weekly-planner', version: 1, entries: raw.entries, unscheduled: raw.unscheduled ?? [] };
+    return {
+      ...raw,
+      appId: 'weekly-planner',
+      version: 1,
+      entries: raw.entries,
+      unscheduled: raw.unscheduled ?? [],
+      common,
+    };
   } catch {
     return empty;
   }
@@ -43,9 +52,11 @@ export class PlannerStore {
     });
   }
 
-  /** Tasks of a day ("YYYY-MM-DD") or of the Unscheduled box (INBOX). */
+  /** Tasks of a day ("YYYY-MM-DD"), Unscheduled (INBOX), or Common templates. */
   tasks(key: string): readonly Task[] {
-    return key === INBOX ? this.data().unscheduled : (this.data().entries[key]?.tasks ?? NO_TASKS);
+    if (key === INBOX) return this.data().unscheduled;
+    if (key === COMMON) return this.data().common;
+    return this.data().entries[key]?.tasks ?? NO_TASKS;
   }
 
   addTasks(key: string, tasks: Task[]): void {
@@ -77,14 +88,30 @@ export class PlannerStore {
     });
   }
 
+  /** Drag from Common reusable tasks: the template stays (and does not get deleted), 
+   * the target (task moved to weekdays or unscheduled) gets a clean copy */
+  copyTask(fromKey: string, fromIndex: number, toKey: string, toIndex: number): void {
+    this.mutate((d) => {
+      const source = this.list(d, fromKey)[fromIndex];
+      if (!source) return;
+      const copy = structuredClone(source);
+      delete copy.done;
+      this.list(d, toKey).splice(toIndex, 0, copy);
+    });
+  }
+
   private list(d: PlannerData, key: string): Task[] {
-    return key === INBOX ? d.unscheduled : (d.entries[key] ??= { tasks: [] }).tasks;
+    if (key === INBOX) return d.unscheduled;
+    if (key === COMMON) return d.common;
+    return (d.entries[key] ??= { tasks: [] }).tasks;
   }
 
   private mutate(change: (d: PlannerData) => unknown): void {
     const next = structuredClone(this.data());
     change(next);
     next.unscheduled.sort(byTheme); // grouped by category, then by time
+    next.common.sort(byTheme);
+    for (const task of next.common) delete task.done;
     for (const [key, entry] of Object.entries(next.entries)) {
       entry.tasks.sort(byTime); // stable: tasks without a time keep their order, after timed ones
       // Drop empty days, but keep days that carry data from other apps (e.g. a mood)

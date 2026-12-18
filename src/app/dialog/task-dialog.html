@@ -1,6 +1,6 @@
 <header class="frame-head">
   <div>
-    <h2>{{ editing ? 'Edit task' : 'Add task(s)' }}</h2>
+    <h2>{{ editing ? (isCommon ? 'Edit common task' : 'Edit task') : (isCommon ? 'Add common task(s)' : 'Add task(s)') }}</h2>
     <p class="sub">{{ subtitle() }}</p>
   </div>
   <button type="button" class="close" aria-label="Close without saving" (click)="cancel()">
@@ -9,11 +9,13 @@
 </header>
 
 <div class="frame-body">
-  <div class="field">
-    <h3><label for="task-date">Date</label></h3>
-    <input id="task-date" type="date" class="date" [ngModel]="date()" (ngModelChange)="onDate($event)" />
-    <p class="hint">Leave it empty to keep the task in the Unscheduled box.</p>
-  </div>
+  @if (!isCommon) {
+    <div class="field">
+      <h3><label for="task-date">Date</label></h3>
+      <input id="task-date" type="date" class="date" [ngModel]="date()" (ngModelChange)="onDate($event)" />
+      <p class="hint">Leave it empty to keep the task in the Unscheduled box.</p>
+    </div>
+  }
 
   <div class="field">
     <h3>Tasks <span class="count">{{ rows().length }}</span></h3>
@@ -58,7 +60,7 @@
             }
           </div>
         </div>
-        @if (editing) {
+        @if (editing && !isCommon) {
           <div class="line">
             <label class="done-toggle">
               <input type="checkbox" [(ngModel)]="row.done" />

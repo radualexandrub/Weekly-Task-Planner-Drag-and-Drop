@@ -28,35 +28,75 @@
 
   <!-- cdkDropListGroup connects every drop list below (Unscheduled, weekdays, side zones) -->
   <div class="planner" cdkDropListGroup [class.dragging]="dragging()">
-    <section class="inbox" aria-label="Tasks without a date">
-      <div class="inbox-head">
-        <h3>Unscheduled <span class="count">{{ store.tasks(INBOX).length }}</span></h3>
-        <button type="button" class="add-btn round" aria-label="Add unscheduled task" (click)="openAdd(INBOX)">+</button>
-      </div>
-      <div
-        class="inbox-list"
-        cdkDropList
-        cdkDropListOrientation="mixed"
-        [cdkDropListData]="INBOX"
-        (cdkDropListDropped)="drop($event)"
-      >
-        @for (task of store.tasks(INBOX); track $index) {
-          <app-task-card
-            cdkDrag
-            tabindex="0"
-            [cdkDragStartDelay]="dragDelay"
-            [task]="task"
-            (cdkDragStarted)="dragging.set(true)"
-            (cdkDragEnded)="dragEnded()"
-            (click)="openEdit(INBOX, $index)"
-            (keydown.enter)="openEdit(INBOX, $index)"
-            (remove)="store.removeTask(INBOX, $index)"
-          />
-        } @empty {
-          <p class="empty">Tasks without a date wait here. Press + to add one, or drag a task in.</p>
-        }
-      </div>
-    </section>
+    <div class="pools" [class.with-common]="showCommon()">
+      <section class="inbox" aria-label="Tasks without a date">
+        <div class="inbox-head">
+          <h3>Unscheduled <span class="count">{{ store.tasks(INBOX).length }}</span></h3>
+          <button type="button" class="pill-toggle" [class.active]="showCommon()" [attr.aria-pressed]="showCommon()" (click)="toggleCommon()">
+            Common tasks <span class="count">{{ store.tasks(COMMON).length }}</span>
+          </button>
+          <button type="button" class="add-btn round" aria-label="Add unscheduled task" (click)="openAdd(INBOX)">+</button>
+        </div>
+        <div
+          class="inbox-list"
+          cdkDropList
+          cdkDropListOrientation="mixed"
+          [cdkDropListData]="INBOX"
+          (cdkDropListDropped)="drop($event)"
+        >
+          @for (task of store.tasks(INBOX); track $index) {
+            <app-task-card
+              cdkDrag
+              tabindex="0"
+              [cdkDragStartDelay]="dragDelay"
+              [task]="task"
+              (cdkDragStarted)="dragging.set(true)"
+              (cdkDragEnded)="dragEnded()"
+              (click)="openEdit(INBOX, $index)"
+              (keydown.enter)="openEdit(INBOX, $index)"
+              (remove)="store.removeTask(INBOX, $index)"
+            />
+          } @empty {
+            <p class="empty">Tasks without a date wait here. Press + to add one, or drag a task in.</p>
+          }
+        </div>
+      </section>
+
+      @if (showCommon()) {
+        <section class="inbox common" aria-label="Common tasks">
+          <div class="inbox-head">
+            <h3>Common <span class="count">{{ store.tasks(COMMON).length }}</span></h3>
+            <span class="hint">Repetitive tasks to be dragged into a day</span>
+            <button type="button" class="add-btn round" aria-label="Add common task" (click)="openAdd(COMMON)">+</button>
+          </div>
+          <div
+            class="inbox-list"
+            cdkDropList
+            cdkDropListOrientation="mixed"
+            [cdkDropListData]="COMMON"
+            [cdkDropListSortingDisabled]="true"
+            [cdkDropListEnterPredicate]="denyDrop"
+            (cdkDropListDropped)="drop($event)"
+          >
+            @for (task of store.tasks(COMMON); track $index) {
+              <app-task-card
+                cdkDrag
+                tabindex="0"
+                [cdkDragStartDelay]="dragDelay"
+                [task]="task"
+                (cdkDragStarted)="dragging.set(true)"
+                (cdkDragEnded)="dragEnded()"
+                (click)="openEdit(COMMON, $index)"
+                (keydown.enter)="openEdit(COMMON, $index)"
+                (remove)="store.removeTask(COMMON, $index)"
+              />
+            } @empty {
+              <p class="empty">Repeating tasks live here. Press + to add one.</p>
+            }
+          </div>
+        </section>
+      }
+    </div>
 
     @for (week of weeks(); track week.key; let first = $first; let last = $last) {
       @if (!first) {

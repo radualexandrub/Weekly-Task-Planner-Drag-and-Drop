@@ -19,16 +19,21 @@ export interface DayEntry {
   tasks: Task[];
 }
 
-/** Shape stored in localStorage (compatible with the Mood Tracker format, plus `unscheduled`). */
+/** Shape stored in localStorage (compatible with the Mood Tracker format, 
+ * plus unscheduled and reusable lists). */
 export interface PlannerData {
   appId: 'weekly-planner';
   version: 1;
   entries: Record<string, DayEntry>;
   unscheduled: Task[];
+  /** Reusable templates; dragged out as copies */
+  common: Task[];
 }
 
 /** Drop-list / dialog key for tasks that have no date yet. Day keys are "YYYY-MM-DD". */
 export const INBOX = 'inbox';
+/** Special drop-list / dialog key for tasks that are reusable. Day keys are "YYYY-MM-DD". */
+export const COMMON = 'common';
 
 /** Stable hue (0-330) per theme, used to tint theme badges. */
 export const themeHue = (theme?: string): number => Math.max(THEMES.indexOf(theme ?? ''), 0) * 30;
