@@ -3,7 +3,9 @@ import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cd
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { addDays, isKey, isoWeek, parseKey, startOfWeek, toKey } from './date-utils';
 import { TaskDialog, TaskDialogData } from './dialog/task-dialog';
+import { ImportDialog, ImportDialogResult } from './dialog/import-dialog';
 import { Footer } from './footer';
+import { EXPORT_APP_ID, ImportMode, ImportSummary } from './import-export';
 import { COMMON, INBOX } from './models';
 import { PlannerStore } from './planner-store';
 import { TaskCard } from './task-card';
@@ -25,6 +27,30 @@ interface WeekView {
 type WeeksShown = 1 | 2;
 const WEEKS_KEY = 'weekly-planner-weeks-shown';
 const COMMON_KEY = 'weekly-planner-common-visible';
+
+const n = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
+/** Formats the result counts for the selected import strategy. */
+function importMessage(s: ImportSummary, mode: ImportMode, skipped: number): string {
+  const parts = mode === 'add'
+    ? [`${n(s.added, 'day')} added`, `${n(s.unchanged, 'day')} already existed and kept`]
+    : mode === 'update'
+      ? [`${n(s.added, 'day')} added`, `${n(s.replaced, 'day')} updated`, 'other logged days kept']
+      : [`${n(s.replaced, 'day')} replaced`, `${n(s.removed, 'day')} removed (not in the file)`];
+  if (skipped) parts.push(`${n(skipped, 'day')} invalid and skipped`);
+  return `Import finished: ${parts.join(', ')}.`;
+}
+
+/** Downloads text content through a temporary browser object URL. */
+function download(name: string, content: string, type: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url));
+}
 
 /** Reads the saved number of visible weeks, defaulting to one when unavailable. */
 function initialWeeks(): WeeksShown {
@@ -94,6 +120,7 @@ export class App {
   protected readonly anchorKey = computed(() => toKey(this.anchor()));
   protected readonly weeksShown = signal<WeeksShown>(initialWeeks());
   protected readonly showCommon = signal(initialShowCommon());
+  protected readonly importStatus = signal('');
 
   protected readonly weeks = computed<WeekView[]>(() =>
     Array.from({ length: this.weeksShown() }, (_, i) => {
@@ -182,6 +209,32 @@ export class App {
     clearTimeout(this.toastTimer);
     this.toast.set(message);
     this.toastTimer = setTimeout(() => this.toast.set(''), 3500);
+  }
+
+  /** Exports a sorted snapshot of all persisted planner data as a JSON file. */
+  protected exportJson(): void {
+    const snap = this.store.snapshot();
+    snap.appId = EXPORT_APP_ID;
+    snap.entries = Object.fromEntries(Object.entries(snap.entries).sort(([a], [b]) => a.localeCompare(b)));
+    download(
+      `weekly-task-planner_${toKey(new Date()).replaceAll('-', '_')}.json`,
+      JSON.stringify(snap, null, 2),
+      'application/json;charset=utf-8',
+    );
+  }
+
+  /** Opens the JSON import dialog and applies its result when confirmed. */
+  protected openImport(): void {
+    const ref = this.dialog.open<ImportDialogResult>(ImportDialog, {
+      autoFocus: '#import-file',
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      ariaLabel: 'Import from JSON',
+    });
+    ref.closed.subscribe((result) => {
+      if (!result) return;
+      const summary = this.store.importData(result, result.mode);
+      this.importStatus.set(importMessage(summary, result.mode, result.skippedDays));
+    });
   }
 
   // ---- Dialog ----

@@ -1,5 +1,6 @@
 import { Injectable, effect, signal } from '@angular/core';
 import { COMMON, INBOX, PlannerData, Task, THEMES } from './models';
+import { ImportMode, ImportSummary, ParsedImport, mergeImport } from './import-export';
 
 const STORAGE_KEY = 'weekly-planner';
 const NO_TASKS: readonly Task[] = [];
@@ -50,6 +51,18 @@ export class PlannerStore {
         /* storage full or blocked: keep working in memory */
       }
     });
+  }
+
+  /** Deep copy of everything that is persisted, used for export. */
+  snapshot(): PlannerData {
+    return structuredClone(this.data());
+  }
+
+  /** Applies a parsed import through the normal mutation and persistence flow. */
+  importData(parsed: ParsedImport, mode: ImportMode): ImportSummary {
+    let summary!: ImportSummary;
+    this.mutate((d) => { summary = mergeImport(d, parsed, mode); });
+    return summary;
   }
 
   /** Tasks of a day ("YYYY-MM-DD"), Unscheduled (INBOX), or Common templates. */

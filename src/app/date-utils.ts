@@ -5,6 +5,16 @@ export const toKey = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth()
 
 export const isKey = (value: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
+/** Returns whether a YYYY-MM-DD key represents a real calendar date. */
+export const isRealDate = (key: string): boolean => {
+  if (!isKey(key)) return false;
+  const [year, month, day] = key.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year
+    && date.getMonth() === month - 1
+    && date.getDate() === day;
+};
+
 export const parseKey = (key: string): Date => {
   const [y, m, d] = key.split('-').map(Number);
   return new Date(y, m - 1, d);

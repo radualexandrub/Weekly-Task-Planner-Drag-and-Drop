@@ -17,6 +17,7 @@ export interface Task {
 
 export interface DayEntry {
   tasks: Task[];
+  [key: string]: unknown;
 }
 
 /** Shape stored in localStorage (compatible with the Mood Tracker format, 

@@ -149,6 +149,18 @@
       </div>
     }
   </div>
+
+  <section class="export">
+    <h2>Back up your planner</h2>
+    <p class="hint">Download all your tasks (weekdays, Unscheduled and Common) as a JSON file, or restore them from an export.</p>
+    <div class="actions">
+      <button type="button" (click)="exportJson()">JSON Export</button>
+      <button type="button" (click)="openImport()">JSON Import</button>
+    </div>
+    @if (importStatus()) {
+      <p class="status" role="status">{{ importStatus() }}</p>
+    }
+  </section>
 </main>
 
 <app-footer></app-footer>

@@ -24,9 +24,12 @@ npm run build    # production build in dist/
 - Tasks can be marked as done in the Edit task modal
 - Clicking outside the modal **saves** it (Esc or Cancel discards). Click a task to edit it, hover it to delete it
 - Tasks in a weekday are sorted by time (tasks without a time come last)
+- **JSON export / import**: add only new tasks in weekdays, or update imported weekdays while keeping the other logged weekdays, or replace everything by also removing the logged tasks in the weekdays that are missing from the file; Unscheduled and Common tasks are also included
 - Light / dark theme, based on the Mood Tracker styles (`src/styles.css`)
 
 ## Stored format (`localStorage["weekly-planner"]`)
+
+JSON exports use this stored format with `appId: "weekly-planner"` and `version: 1`.
 
 ```json
 {

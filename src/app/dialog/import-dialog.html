@@ -1,0 +1,69 @@
+<header class="frame-head">
+  <h2>Import from JSON</h2>
+  <button type="button" class="close" aria-label="Cancel import" (click)="cancel()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+</header>
+
+<div class="frame-body">
+  <fieldset class="field">
+    <legend>Import mode</legend>
+    <label class="option">
+      <input
+        type="radio"
+        name="importMode"
+        value="add"
+        [checked]="importMode() === 'add'"
+        (change)="setMode('add')"
+      />
+      <span><strong>Add new tasks only</strong>: existing logged tasks in weekdays are left unchanged.</span>
+    </label>
+    <label class="option">
+      <input
+        type="radio"
+        name="importMode"
+        value="update"
+        [checked]="importMode() === 'update'"
+        (change)="setMode('update')"
+      />
+      <span><strong>Update and add imported weekdays</strong>: add new weekdays and replace matching existing weekdays to the ones found in file; keep other logged weekdays.</span>
+    </label>
+    <label class="option">
+      <input
+        type="radio"
+        name="importMode"
+        value="overwrite"
+        [checked]="importMode() === 'overwrite'"
+        (change)="setMode('overwrite')"
+      />
+      <span><strong>Replace/Overwrite imported period</strong>: replace with everything found in the file and delete current logged weekdays even if they are missing from the file.</span>
+    </label>
+  </fieldset>
+
+  <div class="field">
+    <label for="import-file">JSON file</label>
+    <input
+      id="import-file"
+      type="file"
+      accept="application/json,.json"
+      (change)="onFileChange($event)"
+    />
+  </div>
+
+  @if (parsed(); as result) {
+    <p class="ok">
+      Found {{ result.validDays }} valid day(s) in {{ result.years.length }} year(s),
+      {{ result.unscheduled?.length ?? 0 }} unscheduled and {{ result.common?.length ?? 0 }} common task(s)
+      @if (result.skippedDays) {, {{ result.skippedDays }} invalid will be skipped}.
+    </p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+</div>
+
+<footer class="frame-foot">
+  <span class="spacer"></span>
+  <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+  <button type="button" class="primary" [disabled]="!parsed()" (click)="submit()">Import</button>
+</footer>
