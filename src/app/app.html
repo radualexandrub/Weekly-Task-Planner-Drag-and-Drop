@@ -54,7 +54,7 @@
               (cdkDragEnded)="dragEnded()"
               (click)="openEdit(INBOX, $index)"
               (keydown.enter)="openEdit(INBOX, $index)"
-              (remove)="store.removeTask(INBOX, $index)"
+              (remove)="deleteTask(INBOX, $index)"
             />
           } @empty {
             <p class="empty">Tasks without a date wait here. Press + to add one, or drag a task in.</p>
@@ -88,7 +88,7 @@
                 (cdkDragEnded)="dragEnded()"
                 (click)="openEdit(COMMON, $index)"
                 (keydown.enter)="openEdit(COMMON, $index)"
-                (remove)="store.removeTask(COMMON, $index)"
+                (remove)="deleteTask(COMMON, $index)"
               />
             } @empty {
               <p class="empty">Repeating tasks live here. Press + to add one.</p>
@@ -130,7 +130,7 @@
                   (cdkDragEnded)="dragEnded()"
                   (click)="openEdit(day.key, $index)"
                   (keydown.enter)="openEdit(day.key, $index)"
-                  (remove)="store.removeTask(day.key, $index)"
+                  (remove)="deleteTask(day.key, $index)"
                 />
               }
             </div>
@@ -154,7 +154,8 @@
     <h2>Back up your planner</h2>
     <p class="hint">Download all your tasks (weekdays, Unscheduled and Common) as a JSON file, or restore them from an export.</p>
     <p class="hint">
-      If on Android, you can choose a Cloud Provider in the share options (e.g. directly Export to Google Drive) by clicking this <a class="export-link" (click)="saveOrShare()">Share JSON link</a>.
+      If on Android, you can choose a Cloud Provider in the share options (e.g. directly Export to Google Drive) 
+      by clicking this <a href="#" class="export-link" (click)="$event.preventDefault(); saveOrShare()">Share JSON</a> link.
     </p>
     <div class="actions">
       <button type="button" (click)="exportJson()">JSON Export</button>
@@ -169,5 +170,10 @@
 <app-footer></app-footer>
 
 @if (toast()) {
-  <div class="toast" role="status">{{ toast() }}</div>
+  <div class="toast-notif" role="status">
+    <span>{{ toast()?.message }}</span>
+    @if (toast()?.undo) {
+      <button type="button" class="strong" (click)="undoDelete()">Undo</button>
+    }
+  </div>
 }

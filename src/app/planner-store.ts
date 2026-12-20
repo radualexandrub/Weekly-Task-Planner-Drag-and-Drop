@@ -89,8 +89,15 @@ export class PlannerStore {
     });
   }
 
-  removeTask(key: string, index: number): void {
-    this.mutate((d) => this.list(d, key).splice(index, 1));
+  removeTask(key: string, index: number): Task | undefined {
+    let removed: Task | undefined;
+    this.mutate((d) => { [removed] = this.list(d, key).splice(index, 1); });
+    return removed ? structuredClone(removed) : undefined;
+  }
+
+  /** Restores a previously removed task at its former position. */
+  restoreTask(key: string, index: number, task: Task): void {
+    this.mutate((d) => this.list(d, key).splice(index, 0, structuredClone(task)));
   }
 
   /** Drag & drop between any two lists (days or the Unscheduled box). */

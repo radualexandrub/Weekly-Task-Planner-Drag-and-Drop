@@ -13,6 +13,10 @@ export interface TaskDialogData {
   index?: number;
 }
 
+export interface TaskDialogResult {
+  deleted?: { key: string; index: number; task: Task };
+}
+
 interface Row {
   id: number;
   text: string;
@@ -105,8 +109,12 @@ export class TaskDialog {
   }
 
   protected remove(): void {
-    if (this.data.index !== undefined) this.store.removeTask(this.data.key, this.data.index);
-    this.ref.close();
+    if (this.data.index === undefined) {
+      this.ref.close();
+      return;
+    }
+    const task = this.store.removeTask(this.data.key, this.data.index);
+    this.ref.close(task ? { deleted: { key: this.data.key, index: this.data.index, task } } : undefined);
   }
 
   protected cancel(): void {

@@ -336,18 +336,42 @@
   margin: 0.4rem;
 }
 
-.toast {
+/* Toast notification on the bottom-left for deletions 
+  and moving tasks to previous/next week */
+.toast-notif {
   position: fixed;
   bottom: 1.25rem;
-  left: 50%;
+  left: 1.25rem;
   z-index: 20;
-  padding: 0.55rem 1rem;
-  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  max-width: calc(100vw - 2.5rem);
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
   background: var(--navbar-background);
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
   color: var(--font-opposite-color);
   font-size: 0.9rem;
-  transform: translateX(-50%);
+}
+.toast-notif button {
+  display: inline-grid;
+  place-items: center;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+.toast-notif button.strong {
+  border-color: transparent;
+  background: var(--font-opposite-color);
+  color: var(--primary);
+  font-weight: 600;
+}
+.toast-notif button:hover {
+  filter: brightness(0.92);
 }
 
 /* Import and Export from JSON main section */

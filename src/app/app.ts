@@ -2,11 +2,11 @@ import { Dialog } from '@angular/cdk/dialog';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { addDays, isKey, isoWeek, parseKey, startOfWeek, toKey } from './date-utils';
-import { TaskDialog, TaskDialogData } from './dialog/task-dialog';
+import { TaskDialog, TaskDialogData, TaskDialogResult } from './dialog/task-dialog';
 import { ImportDialog, ImportDialogResult } from './dialog/import-dialog';
 import { Footer } from './footer';
 import { EXPORT_APP_ID, ImportMode, ImportSummary } from './import-export';
-import { COMMON, INBOX } from './models';
+import { COMMON, INBOX, Task } from './models';
 import { PlannerStore } from './planner-store';
 import { TaskCard } from './task-card';
 
@@ -22,6 +22,17 @@ interface WeekView {
   key: string;
   title: string;
   days: DayView[];
+}
+
+interface UndoDelete {
+  key: string;
+  index: number;
+  task: Task;
+}
+
+interface ToastMessage {
+  message: string;
+  undo?: UndoDelete;
 }
 
 /**
@@ -171,7 +182,7 @@ export class App {
 
   // Drag state: the "previous / next week" drop zones are only shown while dragging
   protected readonly dragging = signal(false);
-  protected readonly toast = signal('');
+  protected readonly toast = signal<ToastMessage | null>(null);
   private justDragged = false;
   private toastTimer?: ReturnType<typeof setTimeout>;
 
@@ -245,10 +256,23 @@ export class App {
     this.store.move(from, event.previousIndex, to, event.currentIndex);
   }
 
-  private showToast(message: string): void {
+  protected deleteTask(key: string, index: number): void {
+    const task = this.store.removeTask(key, index);
+    if (task) this.showToast('Task deleted', { key, index, task });
+  }
+
+  protected undoDelete(): void {
+    const undo = this.toast()?.undo;
+    if (!undo) return;
     clearTimeout(this.toastTimer);
-    this.toast.set(message);
-    this.toastTimer = setTimeout(() => this.toast.set(''), 3500);
+    this.toast.set(null);
+    this.store.restoreTask(undo.key, undo.index, undo.task);
+  }
+
+  private showToast(message: string, undo?: UndoDelete): void {
+    clearTimeout(this.toastTimer);
+    this.toast.set({ message, undo });
+    this.toastTimer = setTimeout(() => this.toast.set(null), undo ? 5000 : 3500);
   }
 
   /**
@@ -398,13 +422,19 @@ export class App {
     if (!this.justDragged) this.open({ key, index });
   }
   private open(data: TaskDialogData): void {
-    this.dialog.open(TaskDialog, {
+    const ref = this.dialog.open<TaskDialogResult, TaskDialogData>(TaskDialog, {
       data,
       // Backdrop clicks are handled by the dialog itself: they save the tasks
       disableClose: true,
       autoFocus: '.task-text',
       backdropClass: 'cdk-overlay-dark-backdrop',
       ariaLabel: data.index === undefined ? 'Add tasks' : 'Edit task',
+    });
+    ref.closed.subscribe((result) => {
+      if (result?.deleted) {
+        const { key, index, task } = result.deleted;
+        this.showToast('Task deleted', { key, index, task });
+      }
     });
   }
 }
