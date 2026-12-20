@@ -126,10 +126,12 @@
                   tabindex="0"
                   [cdkDragStartDelay]="dragDelay"
                   [task]="task"
+                  [showMarkDone]="true"
                   (cdkDragStarted)="dragging.set(true)"
                   (cdkDragEnded)="dragEnded()"
                   (click)="openEdit(day.key, $index)"
                   (keydown.enter)="openEdit(day.key, $index)"
+                  (markDone)="markTaskDone(day.key, $index)"
                   (remove)="deleteTask(day.key, $index)"
                 />
               }

@@ -21,7 +21,7 @@ npm run build    # production build in dist/
 - Drag & drop tasks between weekdays and the Unscheduled box (both directions) and reorder inside a list
 - While dragging, "previous week" / "next week" drop zones appear on both sides of the board (same weekday in the adjacent week; from the Unscheduled box the task lands on that week's Monday)
 - Faint **+** button in every column opens the *Add task(s)* modal: date, multiple tasks, each with optional time, optional category and text color (default / yellow / green / red)
-- Tasks can be marked as done in the Edit task modal
+- Tasks can be marked as done in the Edit task modal or directly from weekday cards; completing an untimed weekday task adds the current time
 - Clicking outside the modal **saves** it (Esc or Cancel discards). Click a task to edit it, hover it to delete it
 - Tasks in a weekday are sorted by time (tasks without a time come last)
 - **JSON export / import**: add only new tasks in weekdays, or update imported weekdays while keeping the other logged weekdays, or replace everything by also removing the logged tasks in the weekdays that are missing from the file; Unscheduled and Common tasks are also included

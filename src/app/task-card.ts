@@ -6,13 +6,24 @@ import { Task, themeHue } from './models';
   selector: 'app-task-card',
   host: { '(contextmenu)': '$event.preventDefault()' },
   template: `
-    <div class="task" [class.done]="task().done" [attr.data-color]="task().color">
+    <div class="task" [class.done]="task().done" [class.can-complete]="showMarkDone() && !task().done" [attr.data-color]="task().color">
       @if (task().time) {
         <span class="time">{{ task().time }}</span>
       }
       <span class="text">{{ task().text }}</span>
       @if (task().theme) {
         <span class="badge" [style.--h]="hue()">{{ task().theme }}</span>
+      }
+      @if (showMarkDone() && !task().done) {
+        <button
+          type="button"
+          class="complete"
+          [attr.aria-label]="'Mark ' + task().text + ' as done'"
+          (click)="onMarkDone($event)"
+          (keydown.enter)="$event.stopPropagation()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6" /></svg>
+        </button>
       }
       <button type="button" class="del" aria-label="Delete task" (click)="onDelete($event)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -43,6 +54,7 @@ import { Task, themeHue } from './models';
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
+    .task.can-complete { padding-right: 2.7rem; }
     .task:hover { background: var(--primary-soft); }
     .task.done {
       opacity: 0.5;
@@ -83,16 +95,44 @@ import { Task, themeHue } from './models';
       color: var(--text);
       opacity: 0;
     }
+    .complete {
+      position: absolute;
+      top: 0.2rem;
+      right: 1.45rem;
+      display: grid;
+      width: 1.1rem;
+      height: 1.1rem;
+      padding: 0.15rem;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--primary);
+      opacity: 0;
+    }
     .task:hover .del, .del:focus-visible { opacity: 0.6; }
+    .task:hover .complete, .complete:focus-visible { opacity: 0.8; }
     .del:hover { opacity: 1; background: var(--surface-overlay); }
+    .complete:hover { opacity: 1; background: var(--surface-overlay); }
     .del svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 3; }
-    @media (hover: none) { .del { opacity: 0.5; } }
+    .complete svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+    @media (hover: none) {
+      .del { opacity: 0.5; }
+      .complete { opacity: 0.7; }
+    }
   `,
 })
 export class TaskCard {
   readonly task = input.required<Task>();
+  readonly showMarkDone = input(false);
   readonly remove = output<void>();
+  readonly markDone = output<void>();
   protected readonly hue = computed(() => themeHue(this.task().theme));
+
+  protected onMarkDone(event: Event): void {
+    event.stopPropagation();
+    this.markDone.emit();
+  }
 
   protected onDelete(event: Event): void {
     event.stopPropagation(); // do not open the edit dialog

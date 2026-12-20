@@ -89,6 +89,17 @@ export class PlannerStore {
     });
   }
 
+  /** Marks a dated task as done, using the current local time when it has none. */
+  markDone(key: string, index: number): void {
+    if (key === INBOX || key === COMMON) return;
+    this.mutate((d) => {
+      const task = this.list(d, key)[index];
+      if (!task || task.done) return;
+      if (!task.time) task.time = new Date().toTimeString().slice(0, 5);
+      task.done = true;
+    });
+  }
+
   removeTask(key: string, index: number): Task | undefined {
     let removed: Task | undefined;
     this.mutate((d) => { [removed] = this.list(d, key).splice(index, 1); });

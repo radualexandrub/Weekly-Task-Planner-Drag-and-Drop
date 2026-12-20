@@ -261,6 +261,10 @@ export class App {
     if (task) this.showToast('Task deleted', { key, index, task });
   }
 
+  protected markTaskDone(key: string, index: number): void {
+    this.store.markDone(key, index);
+  }
+
   protected undoDelete(): void {
     const undo = this.toast()?.undo;
     if (!undo) return;
