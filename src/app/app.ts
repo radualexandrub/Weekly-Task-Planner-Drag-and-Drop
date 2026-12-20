@@ -24,32 +24,72 @@ interface WeekView {
   days: DayView[];
 }
 
+/**
+ * Minimal writable-stream surface used by the File System Access API.
+ * The export serializes writes by writing the complete JSON string, then closing
+ * the stream to commit the file.
+ */
+interface SaveFileWritable {
+  /** Writes the serialized planner export to the selected file. */
+  write(data: string): Promise<void>;
+  /** Closes the stream and finalizes the selected file. */
+  close(): Promise<void>;
+}
+
+/**
+ * Minimal file-handle surface returned by `window.showSaveFilePicker`.
+ * Keeping this local avoids depending on browser-specific File System Access
+ * API declarations that are not present in every TypeScript DOM library.
+ */
+interface SaveFileHandle {
+  /** Name selected for the saved file, used in the success status message. */
+  name: string;
+  /** Creates a writable stream for saving the export contents. */
+  createWritable(): Promise<SaveFileWritable>;
+}
+
+/** Options passed to the browser's native save-file picker. */
+interface SavePickerOptions {
+  /** Stable picker identifier, allowing browsers to remember its last folder. */
+  id: string;
+  /** Suggested date-stamped JSON filename. */
+  suggestedName: string;
+  /** Initial picker location where supported by the browser. */
+  startIn: 'documents';
+  /** Accepted file type metadata shown by the picker. */
+  types: { description: string; accept: Record<string, string[]> }[];
+}
+
+/**
+ * Window augmented with the optional File System Access save picker.
+ * The property is feature-detected at runtime because it is not universal.
+ */
+interface WindowWithSaveFilePicker extends Window {
+  /** Opens a native save dialog and resolves to a handle for the chosen file. */
+  showSaveFilePicker?: (options: SavePickerOptions) => Promise<SaveFileHandle>;
+}
+
 type WeeksShown = 1 | 2;
 const WEEKS_KEY = 'weekly-planner-weeks-shown';
 const COMMON_KEY = 'weekly-planner-common-visible';
 
-const n = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
-/** Formats the result counts for the selected import strategy. */
+const numberOfdays = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
+
+/**
+ * Builds the completion message for an import operation.
+ * @param s Per-mode counts of days added, kept, replaced, or removed.
+ * @param mode Import strategy used to produce the summary.
+ * @param skipped Number of invalid day entries skipped during parsing.
+ * @returns A concise status message suitable for the page's live status region.
+ */
 function importMessage(s: ImportSummary, mode: ImportMode, skipped: number): string {
   const parts = mode === 'add'
-    ? [`${n(s.added, 'day')} added`, `${n(s.unchanged, 'day')} already existed and kept`]
+    ? [`${numberOfdays(s.added, 'day')} added`, `${numberOfdays(s.unchanged, 'day')} already existed and kept`]
     : mode === 'update'
-      ? [`${n(s.added, 'day')} added`, `${n(s.replaced, 'day')} updated`, 'other logged days kept']
-      : [`${n(s.replaced, 'day')} replaced`, `${n(s.removed, 'day')} removed (not in the file)`];
-  if (skipped) parts.push(`${n(skipped, 'day')} invalid and skipped`);
+      ? [`${numberOfdays(s.added, 'day')} added`, `${numberOfdays(s.replaced, 'day')} updated`, 'other logged days kept']
+      : [`${numberOfdays(s.replaced, 'day')} replaced`, `${numberOfdays(s.removed, 'day')} removed (not in the file)`];
+  if (skipped) parts.push(`${numberOfdays(skipped, 'day')} invalid and skipped`);
   return `Import finished: ${parts.join(', ')}.`;
-}
-
-/** Downloads text content through a temporary browser object URL. */
-function download(name: string, content: string, type: string): void {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url));
 }
 
 /** Reads the saved number of visible weeks, defaulting to one when unavailable. */
@@ -211,19 +251,132 @@ export class App {
     this.toastTimer = setTimeout(() => this.toast.set(''), 3500);
   }
 
-  /** Exports a sorted snapshot of all persisted planner data as a JSON file. */
-  protected exportJson(): void {
+  /**
+   * Builds the canonical JSON export from a deep snapshot of persisted planner data.
+   * Date entries are sorted chronologically, while task/list data and metadata are
+   * retained. The generated filename uses the user's local date.
+   * @returns The suggested filename and pretty-printed JSON document.
+   */
+  private buildExport(): { filename: string; json: string } {
     const snap = this.store.snapshot();
     snap.appId = EXPORT_APP_ID;
     snap.entries = Object.fromEntries(Object.entries(snap.entries).sort(([a], [b]) => a.localeCompare(b)));
-    download(
-      `weekly-task-planner_${toKey(new Date()).replaceAll('-', '_')}.json`,
-      JSON.stringify(snap, null, 2),
-      'application/json;charset=utf-8',
-    );
+    return {
+      filename: `weekly-task-planner_${toKey(new Date()).replaceAll('-', '_')}.json`,
+      json: JSON.stringify(snap, null, 2),
+    };
   }
 
-  /** Opens the JSON import dialog and applies its result when confirmed. */
+  /**
+   * Downloads the planner snapshot as a JSON file using a temporary object URL.
+   * This is the simple fallback export and does not invoke a share sheet or save
+   * picker; use `saveOrShare()` when offering those browser APIs.
+   */
+  protected exportJson(): void {
+    const { filename, json } = this.buildExport();
+    this.download(filename, json, 'application/json;charset=utf-8');
+  }
+
+  /**
+   * Offers the most suitable browser save/share workflow for the current device.
+   * It builds the export before invoking a browser API so the API call remains
+   * within the initiating click gesture. Coarse-pointer devices and browsers
+   * without the save picker try Web Share; desktop browsers with the picker use
+   * the native save dialog. If neither route is available or supported, a normal
+   * JSON download is used. User cancellation (`AbortError`) is intentionally
+   * silent; other API errors are logged before falling back to download.
+   */
+  protected async saveOrShare(): Promise<void> {
+    const { filename, json } = this.buildExport();
+    const picker = (window as WindowWithSaveFilePicker).showSaveFilePicker;
+    const hasPicker = typeof picker === 'function';
+    const touchFirst = matchMedia('(pointer: coarse)').matches || !hasPicker;
+    try {
+      if (!touchFirst) {
+        await this.saveWithPicker(filename, json);
+        return;
+      }
+      if (await this.share(filename, json)) return;
+    } catch (e) {
+      if ((e as DOMException).name === 'AbortError') return;
+      console.error(e);
+    }
+    this.download(filename, json, 'application/json;charset=utf-8');
+  }
+
+  /**
+   * Shares the export through the Web Share API when file sharing is supported.
+   * It checks each candidate with `navigator.canShare()` and tries an
+   * `application/json` file before a `.json.txt` plain-text file for browsers
+   * with narrower file-type support.
+   * @param filename The normal `.json` export filename.
+   * @param json The complete serialized planner export.
+   * @returns True after the share sheet completes; false if file sharing is not
+   *          available or neither candidate can be shared.
+   * @throws Re-throws errors from `navigator.share()` so the caller can handle
+   *         cancellation separately from other failures.
+   */
+  private async share(filename: string, json: string): Promise<boolean> {
+    if (!navigator.canShare || !navigator.share) return false;
+    const candidates = [
+      new File([json], filename, { type: 'application/json' }),
+      new File([json], `${filename}.txt`, { type: 'text/plain' }),
+    ];
+    const file = candidates.find((candidate) => navigator.canShare?.({ files: [candidate] }));
+    if (!file) return false;
+    await navigator.share({ files: [file], title: 'Weekly Task Planner export' });
+    return true;
+  }
+
+  /**
+   * Saves the export with the File System Access API's native save dialog.
+   * The picker receives a stable ID so supporting browsers can remember the
+   * previously selected folder. Once selected, the file is written and closed,
+   * then its actual name is shown in the page status.
+   * @param filename Date-stamped suggested filename for the export.
+   * @param json Complete serialized planner data.
+   * @throws If the picker is unavailable, the user cancels, or writing fails.
+   */
+  private async saveWithPicker(filename: string, json: string): Promise<void> {
+    const picker = (window as WindowWithSaveFilePicker).showSaveFilePicker;
+    if (!picker) throw new Error('The file save picker is unavailable.');
+    const handle = await picker.call(window, {
+      id: 'weekly-planner-export',
+      suggestedName: filename,
+      startIn: 'documents',
+      types: [{ description: 'JSON export', accept: { 'application/json': ['.json'] } }],
+    });
+    const writable = await handle.createWritable();
+    await writable.write(json);
+    await writable.close();
+    this.importStatus.set(`Saved ${handle.name}.`);
+  }
+
+  /**
+   * Starts a browser download from text content without a server.
+   * The temporary object URL is revoked after the browser has had time to begin
+   * downloading the Blob.
+   * @param name Suggested filename shown by the browser.
+   * @param content Text content to package in the Blob.
+   * @param type Blob MIME type, including an optional charset.
+   */
+  private download(name: string, content: string, type: string): void {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url));
+  }
+
+  /**
+   * Opens the JSON import dialog and applies its result only after confirmation.
+   * Closing the dialog without a result (Cancel, X, Escape, or backdrop) leaves
+   * planner data unchanged. A confirmed result is merged by the store and the
+   * resulting counts are announced through the status region.
+   */
   protected openImport(): void {
     const ref = this.dialog.open<ImportDialogResult>(ImportDialog, {
       autoFocus: '#import-file',

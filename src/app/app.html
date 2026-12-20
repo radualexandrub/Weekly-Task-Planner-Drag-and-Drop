@@ -153,6 +153,9 @@
   <section class="export">
     <h2>Back up your planner</h2>
     <p class="hint">Download all your tasks (weekdays, Unscheduled and Common) as a JSON file, or restore them from an export.</p>
+    <p class="hint">
+      If on Android, you can choose a Cloud Provider in the share options (e.g. directly Export to Google Drive) by clicking this <a class="export-link" (click)="saveOrShare()">Share JSON link</a>.
+    </p>
     <div class="actions">
       <button type="button" (click)="exportJson()">JSON Export</button>
       <button type="button" (click)="openImport()">JSON Import</button>
