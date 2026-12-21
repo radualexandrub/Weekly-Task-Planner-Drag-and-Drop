@@ -1,7 +1,9 @@
-import { Component, effect, OnInit, signal } from '@angular/core';
+import { Dialog } from '@angular/cdk/dialog';
+import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { faExpand, faMoon, faPaintBrush } from '@fortawesome/free-solid-svg-icons';
+import { AppsFromAuthorDialog } from './dialog/apps-from-author';
 
 type Theme = 'light' | 'dark';
 const THEME_KEY = 'weekly-planner-theme';
@@ -23,12 +25,21 @@ function initialTheme(): Theme {
   styleUrl: './footer.css',
 })
 export class Footer implements OnInit {
+  private readonly dialog = inject(Dialog);
   readonly faGithub = faGithub;
   readonly faExpand = faExpand;
   readonly faMoon = faMoon;
   readonly faPaintBrush = faPaintBrush;
   accentColor = 'hsl(14, 28%, 32%)';
   private readonly theme = signal<Theme>(initialTheme());
+
+  openAppsFromAuthor(event: MouseEvent): void {
+    event.preventDefault();
+    this.dialog.open(AppsFromAuthorDialog, {
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      ariaLabel: 'More apps by Radu-Alexandru',
+    });
+  }
 
   constructor() {
     effect(() => {

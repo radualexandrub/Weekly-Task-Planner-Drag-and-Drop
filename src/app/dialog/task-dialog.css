@@ -16,7 +16,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.9rem 1.25rem;
-  background: var(--primary);
+  background: var(--navbar-background);
   color: var(--font-opposite-color);
 }
 .frame-head h2 {

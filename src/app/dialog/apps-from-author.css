@@ -1,0 +1,89 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 94vw);
+  max-height: 90vh;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.4);
+  color: var(--text);
+}
+
+.frame-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--navbar-background);
+  color: var(--font-opposite-color);
+}
+
+.frame-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.close {
+  display: grid;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.4rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+.close:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.close svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+.frame-body {
+  padding: 0.25rem 1.25rem 1rem;
+  overflow-y: auto;
+}
+
+.website {
+  margin: 1rem 0;
+}
+
+.app-section {
+  margin-top: 1.25rem;
+}
+
+.app-section h3 {
+  margin: 0 0 0.45rem;
+  color: var(--primary);
+  font-size: 0.95rem;
+}
+
+.app-section ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.app-section li + li {
+  margin-top: 0.35rem;
+}
+
+.frame-body a {
+  color: var(--text);
+  text-underline-offset: 0.15em;
+}
+
+.frame-body a:hover {
+  text-decoration-thickness: 2px;
+}
