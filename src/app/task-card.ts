@@ -6,12 +6,12 @@ import { Task, themeHue } from './models';
   selector: 'app-task-card',
   host: { '(contextmenu)': '$event.preventDefault()' },
   template: `
-    <div class="task" [class.done]="task().done" [class.can-complete]="showMarkDone() && !task().done" [attr.data-color]="task().color">
+    <div class="task" [class.done]="task().done" [class.can-complete]="showMarkDone() && !task().done" [class.compact]="compact()" [attr.title]="compact() ? task().text : null" [attr.data-color]="task().color">
       @if (task().time) {
         <span class="time">{{ task().time }}</span>
       }
       <span class="text">{{ task().text }}</span>
-      @if (task().theme) {
+      @if (task().theme && !compact()) {
         <span class="badge" [style.--h]="hue()">{{ task().theme }}</span>
       }
       @if (showMarkDone() && !task().done) {
@@ -25,9 +25,11 @@ import { Task, themeHue } from './models';
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6" /></svg>
         </button>
       }
-      <button type="button" class="del" aria-label="Delete task" (click)="onDelete($event)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-      </button>
+      @if (!compact()) {
+        <button type="button" class="del" aria-label="Delete task" (click)="onDelete($event)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      }
     </div>
   `,
   styles: `
@@ -55,6 +57,15 @@ import { Task, themeHue } from './models';
       -webkit-tap-highlight-color: transparent;
     }
     .task.can-complete { padding-right: 2.7rem; }
+    .task.compact { gap: 0 0.25rem; padding: 0.1rem 0.3rem; font-size: 0.72rem; }
+    .task.compact .time { font-size: 0.65rem; }
+    .task.compact .text {
+      display: -webkit-box;
+      min-width: 0;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
     .task:hover { background: var(--primary-soft); }
     .task.done {
       opacity: 0.5;
@@ -125,6 +136,7 @@ import { Task, themeHue } from './models';
 export class TaskCard {
   readonly task = input.required<Task>();
   readonly showMarkDone = input(false);
+  readonly compact = input(false);
   readonly remove = output<void>();
   readonly markDone = output<void>();
   protected readonly hue = computed(() => themeHue(this.task().theme));

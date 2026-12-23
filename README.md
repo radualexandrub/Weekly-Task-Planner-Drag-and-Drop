@@ -16,6 +16,7 @@ npm run build    # production build in dist/
 
 - 7 weekday columns (Mon-Sun, ISO week numbers) with a title like `Week 49: 30 Nov - 6 Dec 2026`
 - Previous / next week arrows, a **Today** button and a date picker to jump to any week
+- Month view: overview of past and planned tasks, with drag and drop. Click a day number to open its week.
 - **Unscheduled** box above the week for tasks without a date; tasks are grouped by their optional category
 - **Common/Reusable tasks**: a toggleable section of repeating task templates; dragging copies them into weekdays or Unscheduled section
 - Drag & drop tasks between weekdays and the Unscheduled box (both directions) and reorder inside a list

@@ -2,7 +2,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  width: min(560px, 94vw);
+  width: min(620px, 94vw);
   max-height: 90vh;
   overflow: hidden;
   border-radius: 12px;

@@ -249,7 +249,8 @@
   font-size: 0.85rem;
 }
 .inbox-list.cdk-drop-list-dragging,
-.col-list.cdk-drop-list-dragging {
+.col-list.cdk-drop-list-dragging,
+.month-list.cdk-drop-list-dragging {
   background: color-mix(in srgb, var(--primary-soft) 55%, transparent);
 }
 .inbox-list.cdk-drop-list-dragging {
@@ -336,6 +337,73 @@
 }
 .column .add-btn {
   margin: 0.4rem;
+}
+
+/* Month overview */
+.month-scroll { overflow-x: auto; }
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-width: 46rem;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+.month-dow,
+.month-cell {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.month-dow {
+  padding: 0.4rem;
+  background: var(--surface-header);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+.month-cell {
+  display: flex;
+  min-width: 0;
+  min-height: 7rem;
+  flex-direction: column;
+  background: var(--surface);
+}
+.month-cell.weekend {
+  background: repeating-linear-gradient(135deg, var(--weekend-soft) 0 2px, var(--surface) 2px 5px);
+}
+.month-cell.outside { background: var(--surface-alternate); }
+.month-cell.outside .month-list { opacity: 0.65; }
+.month-cell.today { box-shadow: inset 0 0 0 2px var(--primary); }
+.month-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.2rem 0.25rem 0;
+}
+.day-number {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.day-number:hover { background: var(--primary-soft); }
+.outside .day-number { color: var(--muted); }
+.today .day-number { background: var(--primary); color: var(--font-opposite-color); }
+.month-cell-head .add-btn { width: 1.5rem; height: 1.5rem; padding: 0; font-size: 1rem; }
+.month-list {
+  display: flex;
+  flex: 1;
+  min-height: 3rem;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.2rem 0.25rem 0.35rem;
 }
 
 /* Toast notification on the bottom-left for deletions 

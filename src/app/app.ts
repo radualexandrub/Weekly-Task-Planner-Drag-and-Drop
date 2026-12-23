@@ -24,6 +24,16 @@ interface WeekView {
   days: DayView[];
 }
 
+interface MonthDay {
+  key: string;
+  num: number;
+  monthLabel: string;
+  label: string;
+  today: boolean;
+  weekend: boolean;
+  outside: boolean;
+}
+
 interface UndoDelete {
   key: string;
   index: number;
@@ -80,7 +90,8 @@ interface WindowWithSaveFilePicker extends Window {
   showSaveFilePicker?: (options: SavePickerOptions) => Promise<SaveFileHandle>;
 }
 
-type WeeksShown = 1 | 2;
+/** Type of view currently displayed (either 1 week, 2 weeks, or month) */
+type View = 1 | 2 | 'month';
 const WEEKS_KEY = 'weekly-planner-weeks-shown';
 const COMMON_KEY = 'weekly-planner-common-visible';
 
@@ -103,10 +114,11 @@ function importMessage(s: ImportSummary, mode: ImportMode, skipped: number): str
   return `Import finished: ${parts.join(', ')}.`;
 }
 
-/** Reads the saved number of visible weeks, defaulting to one when unavailable. */
-function initialWeeks(): WeeksShown {
+/** Reads the saved planner view, defaulting to one week when unavailable. */
+function initialView(): View {
   try {
-    return localStorage.getItem(WEEKS_KEY) === '2' ? 2 : 1;
+    const savedViewType = localStorage.getItem(WEEKS_KEY);
+    return savedViewType === 'month' ? 'month' : savedViewType === '2' ? 2 : 1;
   } catch {
     return 1;
   }
@@ -165,20 +177,53 @@ export class App {
   /** Touch: hold briefly before a drag starts, so the page can still scroll */
   protected readonly dragDelay = { touch: 150, mouse: 0 };
 
+  protected readonly weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   /** Any day of the week being shown */
   private readonly anchor = signal(new Date());
   private readonly weekStart = computed(() => startOfWeek(this.anchor()));
   protected readonly anchorKey = computed(() => toKey(this.anchor()));
-  protected readonly weeksShown = signal<WeeksShown>(initialWeeks());
+  protected readonly view = signal<View>(initialView());
   protected readonly showCommon = signal(initialShowCommon());
   protected readonly importStatus = signal('');
 
   protected readonly weeks = computed<WeekView[]>(() =>
-    Array.from({ length: this.weeksShown() }, (_, i) => {
+    Array.from({ length: this.view() === 2 ? 2 : 1 }, (_, i) => {
       const start = addDays(this.weekStart(), 7 * i);
       return { key: toKey(start), title: weekLabel(start), days: buildDays(start) };
     }),
   );
+
+  /** Whole Monday-to-Sunday weeks covering the anchor's month (4 to 6 rows). */
+  protected readonly monthDays = computed<MonthDay[]>(() => {
+    const a = this.anchor();
+    const start = startOfWeek(new Date(a.getFullYear(), a.getMonth(), 1));
+    const end = addDays(startOfWeek(new Date(a.getFullYear(), a.getMonth() + 1, 0)), 6);
+    const lastDate = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate();
+    const todayKey = toKey(new Date());
+    const days: MonthDay[] = [];
+    for (let d = start; d <= end; d = addDays(d, 1)) {
+      const key = toKey(d);
+      days.push({
+        key,
+        num: d.getDate(),
+        monthLabel: d.getMonth() === a.getMonth() && (d.getDate() === 1 || d.getDate() === lastDate)
+          ? d.toLocaleDateString('en-GB', { month: 'short' }).slice(0, 3)
+          : '',
+        label: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
+        today: key === todayKey,
+        weekend: d.getDay() === 0 || d.getDay() === 6,
+        outside: d.getMonth() !== a.getMonth(),
+      });
+    }
+    return days;
+  });
+
+  protected readonly title = computed(() =>
+    this.view() === 'month'
+      ? this.anchor().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+      : this.weeks()[0].title,
+  );
+  protected readonly period = computed(() => (this.view() === 'month' ? 'month' : 'week'));
 
   // Drag state: the "previous / next week" drop zones are only shown while dragging
   protected readonly dragging = signal(false);
@@ -189,7 +234,7 @@ export class App {
   constructor() {
     effect(() => {
       try {
-        localStorage.setItem(WEEKS_KEY, String(this.weeksShown()));
+        localStorage.setItem(WEEKS_KEY, String(this.view()));
       } catch {
         /* storage full or blocked: keep working in memory */
       }
@@ -204,21 +249,33 @@ export class App {
   }
 
   // ---- Week navigation ----
-  /** Sets how many consecutive weeks the planner displays. */
-  protected setWeeks(n: WeeksShown): void {
-    this.weeksShown.set(n);
+  /** Sets the planner's visible time period. */
+  protected setView(v: View): void {
+    this.view.set(v);
   }
   protected toggleCommon(): void {
     this.showCommon.update((visible) => !visible);
   }
-  protected shift(weeks: number): void {
-    this.anchor.update((d) => addDays(d, weeks * 7));
+  protected shift(step: number): void {
+    if (this.view() !== 'month') {
+      this.anchor.update((d) => addDays(d, step * 7));
+      return;
+    }
+    const d = this.anchor();
+    const target = new Date(d.getFullYear(), d.getMonth() + step, 1);
+    const today = new Date();
+    const isCurrent = target.getFullYear() === today.getFullYear() && target.getMonth() === today.getMonth();
+    this.anchor.set(isCurrent ? today : target);
   }
   protected goToday(): void {
     this.anchor.set(new Date());
   }
   protected jump(value: string): void {
     if (isKey(value)) this.anchor.set(parseKey(value));
+  }
+  protected openWeek(key: string): void {
+    this.anchor.set(parseKey(key));
+    this.setView(1);
   }
 
   // ---- Drag & drop ----

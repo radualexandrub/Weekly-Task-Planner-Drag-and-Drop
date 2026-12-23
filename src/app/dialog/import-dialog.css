@@ -1,7 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  width: min(560px, 94vw);
+  width: min(620px, 94vw);
   max-height: 90vh;
   overflow: hidden;
   border-radius: 12px;
@@ -76,6 +76,7 @@
 .field { 
   margin-top: 1rem;
   border: none;
+  padding: 0;
 }
 legend { color: var(--primary); font-weight: 700; }
 label[for] { display: block; margin-bottom: 0.45rem; color: var(--primary); font-weight: 700; }

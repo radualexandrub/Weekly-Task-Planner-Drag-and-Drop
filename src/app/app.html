@@ -2,12 +2,12 @@
   <div class="top-bar-inner">
     <span class="brand">Weekly Task Planner</span>
     <div class="week-nav">
-      <button type="button" class="icon-btn" aria-label="Previous week" 
-        title="Previous week" (click)="shift(-1)">
+      <button type="button" class="icon-btn" [attr.aria-label]="'Previous ' + period()"
+        [title]="'Previous ' + period()" (click)="shift(-1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
       </button>
-      <button type="button" class="icon-btn" aria-label="Next week" 
-      title="Next week" (click)="shift(1)">
+      <button type="button" class="icon-btn" [attr.aria-label]="'Next ' + period()"
+        [title]="'Next ' + period()" (click)="shift(1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
       </button>
     </div>
@@ -16,21 +16,24 @@
 
 <main class="page">
   <div class="week-bar">
-    <input #jumper type="date" class="jump" aria-label="Go to the week of this date" [value]="anchorKey()" (change)="jump(jumper.value)" />
+    <input #jumper type="date" class="jump" aria-label="Go to the date" [value]="anchorKey()" (change)="jump(jumper.value)" />
     <button type="button" class="today-btn" (click)="goToday()">Today</button>
-    <h2>{{ weeks()[0].title }}</h2>
-    <!-- Week controls for switching between showing 1 or 2 weeks -->
+    <h2>{{ title() }}</h2>
+    <!-- Week controls for 1 week, 2 weeks, and month view -->
     <div class="week-controls">
-      <div class="segmented" role="group" aria-label="Weeks shown">
-        <button type="button" 
+      <div class="segmented" role="group" aria-label="Planner view">
+        <button type="button"
           title="Show current week"
-          [class.active]="weeksShown() === 1" [attr.aria-pressed]="weeksShown() === 1" (click)="setWeeks(1)">
+          [class.active]="view() === 1" [attr.aria-pressed]="view() === 1" (click)="setView(1)">
           1 week
         </button>
-        <button type="button" 
+        <button type="button"
           title="Show current and next week"
-          [class.active]="weeksShown() === 2" [attr.aria-pressed]="weeksShown() === 2" (click)="setWeeks(2)">
+          [class.active]="view() === 2" [attr.aria-pressed]="view() === 2" (click)="setView(2)">
           2 weeks
+        </button>
+        <button type="button" [class.active]="view() === 'month'" [attr.aria-pressed]="view() === 'month'" (click)="setView('month')">
+          Month
         </button>
       </div>
     </div>
@@ -112,62 +115,101 @@
       }
     </div>
 
-    @for (week of weeks(); track week.key; let first = $first; let last = $last) {
-      @if (!first) {
-        <h3 class="week-label">{{ week.title }}</h3>
-      }
-
-      <div class="board">
-        @if (first) {
-          <div class="zone zone-prev" cdkDropList [cdkDropListData]="'prev'" [cdkDropListSortingDisabled]="true" (cdkDropListDropped)="drop($event)">
-            <span>Move to previous week</span>
-          </div>
-        } @else {
-          <div></div>
-        }
-
-        @for (day of week.days; track day.key) {
-          <section class="column" [class.today]="day.today" [class.weekend]="day.weekend">
-            <div class="col-head">
-              <span class="dow">{{ day.weekday }}</span>
-              <span class="dom">{{ day.label }}</span>
-            </div>
-
-            <div class="col-list" cdkDropList [cdkDropListData]="day.key" (cdkDropListDropped)="drop($event)">
-              @for (task of store.tasks(day.key); track $index) {
-                <app-task-card
-                  cdkDrag
-                  tabindex="0"
-                  [cdkDragStartDelay]="dragDelay"
-                  [task]="task"
-                  [showMarkDone]="true"
-                  (cdkDragStarted)="dragging.set(true)"
-                  (cdkDragEnded)="dragEnded()"
-                  (click)="openEdit(day.key, $index)"
-                  (keydown.enter)="openEdit(day.key, $index)"
-                  (markDone)="markTaskDone(day.key, $index)"
-                  (remove)="deleteTask(day.key, $index)"
-                />
-              }
-            </div>
-
-            <button type="button" class="add-btn" 
-              [attr.aria-label]="'Add task on ' + day.weekday + ' ' + day.label" 
-              [attr.title]="'Add task on ' + day.weekday + ' ' + day.label"
-              (click)="openAdd(day.key)">
-              +
-            </button>
-          </section>
-        }
-
-        @if (last) {
-          <div class="zone zone-next" cdkDropList [cdkDropListData]="'next'" [cdkDropListSortingDisabled]="true" (cdkDropListDropped)="drop($event)">
-            <span>Move to next week</span>
-          </div>
-        } @else {
-          <div></div>
-        }
+    <!-- Show month view if selected -->
+    @if (view() === 'month') {
+      <div class="month-scroll">
+        <div class="month">
+          @for (name of weekdayNames; track name) {
+            <div class="month-dow">{{ name }}</div>
+          }
+          @for (day of monthDays(); track day.key) {
+            <section class="month-cell" [class.weekend]="day.weekend" [class.outside]="day.outside" [class.today]="day.today">
+              <div class="month-cell-head">
+                <button type="button" class="day-number" 
+                  [attr.aria-label]="'Open week of ' + day.label" (click)="openWeek(day.key)">{{ day.num }}@if (day.monthLabel) { <span>{{ day.monthLabel }}</span> }
+                </button>
+                <button type="button" class="add-btn" [attr.aria-label]="'Add task on ' + day.label" (click)="openAdd(day.key)">
+                  +
+                </button>
+              </div>
+              <div class="month-list" cdkDropList [cdkDropListData]="day.key" (cdkDropListDropped)="drop($event)">
+                @for (task of store.tasks(day.key); track $index) {
+                  <app-task-card
+                    cdkDrag
+                    tabindex="0"
+                    [compact]="true"
+                    [cdkDragStartDelay]="dragDelay"
+                    [task]="task"
+                    (cdkDragStarted)="dragging.set(true)"
+                    (cdkDragEnded)="dragEnded()"
+                    (click)="openEdit(day.key, $index)"
+                    (keydown.enter)="openEdit(day.key, $index)"
+                  />
+                }
+              </div>
+            </section>
+          }
+        </div>
       </div>
+      <!-- Show week(s) view -->
+    } @else {
+      @for (week of weeks(); track week.key; let first = $first; let last = $last) {
+        @if (!first) {
+          <h3 class="week-label">{{ week.title }}</h3>
+        }
+
+        <div class="board">
+          @if (first) {
+            <div class="zone zone-prev" cdkDropList [cdkDropListData]="'prev'" [cdkDropListSortingDisabled]="true" (cdkDropListDropped)="drop($event)">
+              <span>Move to previous week</span>
+            </div>
+          } @else {
+            <div></div>
+          }
+
+          @for (day of week.days; track day.key) {
+            <section class="column" [class.today]="day.today" [class.weekend]="day.weekend">
+              <div class="col-head">
+                <span class="dow">{{ day.weekday }}</span>
+                <span class="dom">{{ day.label }}</span>
+              </div>
+
+              <div class="col-list" cdkDropList [cdkDropListData]="day.key" (cdkDropListDropped)="drop($event)">
+                @for (task of store.tasks(day.key); track $index) {
+                  <app-task-card
+                    cdkDrag
+                    tabindex="0"
+                    [cdkDragStartDelay]="dragDelay"
+                    [task]="task"
+                    [showMarkDone]="true"
+                    (cdkDragStarted)="dragging.set(true)"
+                    (cdkDragEnded)="dragEnded()"
+                    (click)="openEdit(day.key, $index)"
+                    (keydown.enter)="openEdit(day.key, $index)"
+                    (markDone)="markTaskDone(day.key, $index)"
+                    (remove)="deleteTask(day.key, $index)"
+                  />
+                }
+              </div>
+
+              <button type="button" class="add-btn"
+                [attr.aria-label]="'Add task on ' + day.weekday + ' ' + day.label"
+                [attr.title]="'Add task on ' + day.weekday + ' ' + day.label"
+                (click)="openAdd(day.key)">
+                +
+              </button>
+            </section>
+          }
+
+          @if (last) {
+            <div class="zone zone-next" cdkDropList [cdkDropListData]="'next'" [cdkDropListSortingDisabled]="true" (cdkDropListDropped)="drop($event)">
+              <span>Move to next week</span>
+            </div>
+          } @else {
+            <div></div>
+          }
+        </div>
+      }
     }
   </div>
 
