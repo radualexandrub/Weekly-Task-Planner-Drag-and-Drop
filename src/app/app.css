@@ -26,7 +26,7 @@
   font-size: 1.05rem;
   font-weight: 700;
 }
-/* Shared small icon buttons (top bar + week arrows) */
+/* Shared small icon buttons */
 .icon-btn {
   display: grid;
   width: 2rem;
@@ -60,7 +60,7 @@
   padding: 1.25rem 1rem 3rem;
 }
 
-/* Week title bar: [date picker] [Today] Week 49: ... [<] [>] */
+/* Week title bar: [date picker] [Today] Week 49: ... [week count] */
 .week-bar {
   display: flex;
   flex-wrap: wrap;
@@ -101,13 +101,15 @@
 .week-nav {
   display: flex;
   gap: 0.35rem;
+  margin-left: auto;
 }
+/* Week navigation buttons for previous and next week */
 .week-nav .icon-btn {
-  background: var(--primary);
+  background: color-mix(in srgb, var(--font-opposite-color) 12%, transparent);
   color: var(--font-opposite-color);
 }
 .week-nav .icon-btn:hover {
-  filter: brightness(1.15);
+  background: color-mix(in srgb, var(--font-opposite-color) 22%, transparent);
 }
 /* Segmented control for switching between 1 week and 2 weeks views */
 .segmented {

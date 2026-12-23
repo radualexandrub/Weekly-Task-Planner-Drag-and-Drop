@@ -1,6 +1,16 @@
 <header class="top-bar">
   <div class="top-bar-inner">
     <span class="brand">Weekly Task Planner</span>
+    <div class="week-nav">
+      <button type="button" class="icon-btn" aria-label="Previous week" 
+        title="Previous week" (click)="shift(-1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Next week" 
+      title="Next week" (click)="shift(1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -12,15 +22,15 @@
     <!-- Week controls for switching between showing 1 or 2 weeks -->
     <div class="week-controls">
       <div class="segmented" role="group" aria-label="Weeks shown">
-        <button type="button" [class.active]="weeksShown() === 1" [attr.aria-pressed]="weeksShown() === 1" (click)="setWeeks(1)">1 week</button>
-        <button type="button" [class.active]="weeksShown() === 2" [attr.aria-pressed]="weeksShown() === 2" (click)="setWeeks(2)">2 weeks</button>
-      </div>
-      <div class="week-nav">
-        <button type="button" class="icon-btn" aria-label="Previous week" (click)="shift(-1)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        <button type="button" 
+          title="Show current week"
+          [class.active]="weeksShown() === 1" [attr.aria-pressed]="weeksShown() === 1" (click)="setWeeks(1)">
+          1 week
         </button>
-        <button type="button" class="icon-btn" aria-label="Next week" (click)="shift(1)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        <button type="button" 
+          title="Show current and next week"
+          [class.active]="weeksShown() === 2" [attr.aria-pressed]="weeksShown() === 2" (click)="setWeeks(2)">
+          2 weeks
         </button>
       </div>
     </div>
@@ -35,7 +45,9 @@
           <button type="button" class="pill-toggle" [class.active]="showCommon()" [attr.aria-pressed]="showCommon()" (click)="toggleCommon()">
             Common tasks <span class="count">{{ store.tasks(COMMON).length }}</span>
           </button>
-          <button type="button" class="add-btn round" aria-label="Add unscheduled task" (click)="openAdd(INBOX)">+</button>
+          <button type="button" class="add-btn round" title="Add unscheduled task" aria-label="Add unscheduled task" (click)="openAdd(INBOX)">
+            +
+          </button>
         </div>
         <div
           class="inbox-list"
@@ -67,7 +79,9 @@
           <div class="inbox-head">
             <h3>Common <span class="count">{{ store.tasks(COMMON).length }}</span></h3>
             <span class="hint">Repetitive tasks to be dragged into a day</span>
-            <button type="button" class="add-btn round" aria-label="Add common task" (click)="openAdd(COMMON)">+</button>
+            <button type="button" class="add-btn round" title="Add common task" aria-label="Add common task" (click)="openAdd(COMMON)">
+              +
+            </button>
           </div>
           <div
             class="inbox-list"
@@ -137,7 +151,12 @@
               }
             </div>
 
-            <button type="button" class="add-btn" [attr.aria-label]="'Add task on ' + day.weekday + ' ' + day.label" (click)="openAdd(day.key)">+</button>
+            <button type="button" class="add-btn" 
+              [attr.aria-label]="'Add task on ' + day.weekday + ' ' + day.label" 
+              [attr.title]="'Add task on ' + day.weekday + ' ' + day.label"
+              (click)="openAdd(day.key)">
+              +
+            </button>
           </section>
         }
 
