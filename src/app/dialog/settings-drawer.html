@@ -1,0 +1,50 @@
+<header class="drawer-head">
+  <h2>Settings</h2>
+  <button type="button" class="close" aria-label="Close settings" (click)="close()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+</header>
+
+<section class="drawer-body" aria-labelledby="weather-heading">
+  <h3 id="weather-heading">Weather</h3>
+  <label class="toggle">
+    <input type="checkbox" [checked]="weather.settings().enabled" (change)="setEnabled($event)" />
+    <span>Include daily weather</span>
+  </label>
+
+  <p class="current-location">
+    Current location: <strong>{{ placeLabel(weather.settings().location) }}</strong>
+  </p>
+
+  <form class="search-form" (submit)="$event.preventDefault(); search()">
+    <label for="weather-location">Search for a location</label>
+    <div class="search-controls">
+      <input id="weather-location" name="location" type="search" [value]="searchText"
+             (input)="updateSearchText($event)" autocomplete="off" />
+      <button type="submit" [disabled]="searching() || !searchText.trim()">Search</button>
+    </div>
+  </form>
+
+  @if (searchMessage()) {
+    <p class="search-message" role="status">{{ searchMessage() }}</p>
+  }
+  @if (results().length) {
+    <ul class="results" aria-label="Location search results">
+      @for (place of results(); track place.latitude + ',' + place.longitude) {
+        <li>
+          <button type="button" (click)="selectLocation(place)">
+            <strong>{{ place.name }}</strong>
+            @if (placeDetails(place)) { <span>{{ placeDetails(place) }}</span> }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<footer class="drawer-foot">
+  <p>Forecast requests include your coordinates and weather parameters. Search text is sent only when you search. No credentials are used.</p>
+  <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
+    Weather data by Open-Meteo.com
+  </a>
+</footer>

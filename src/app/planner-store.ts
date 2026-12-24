@@ -1,5 +1,5 @@
 import { Injectable, effect, signal } from '@angular/core';
-import { COMMON, INBOX, PlannerData, Task, THEMES } from './models';
+import { COMMON, DayWeather, INBOX, PlannerData, Task, THEMES } from './models';
 import { ImportMode, ImportSummary, ParsedImport, mergeImport } from './import-export';
 
 const STORAGE_KEY = 'weekly-planner';
@@ -70,6 +70,14 @@ export class PlannerStore {
     if (key === INBOX) return this.data().unscheduled;
     if (key === COMMON) return this.data().common;
     return this.data().entries[key]?.tasks ?? NO_TASKS;
+  }
+
+  weather(key: string): DayWeather | undefined {
+    return this.data().entries[key]?.weather;
+  }
+
+  setWeather(key: string, weather: DayWeather): void {
+    this.mutate((d) => { (d.entries[key] ??= { tasks: [] }).weather = weather; });
   }
 
   addTasks(key: string, tasks: Task[]): void {

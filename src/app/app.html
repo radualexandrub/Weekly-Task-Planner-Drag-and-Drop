@@ -1,5 +1,8 @@
 <header class="top-bar">
   <div class="top-bar-inner">
+    <button type="button" class="icon-btn" aria-label="Open settings" title="Open settings" (click)="openSettings()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+    </button>
     <span class="brand">Weekly Task Planner</span>
     <div class="week-nav">
       <button type="button" class="icon-btn" [attr.aria-label]="'Previous ' + period()"
@@ -170,8 +173,13 @@
           @for (day of week.days; track day.key) {
             <section class="column" [class.today]="day.today" [class.weekend]="day.weekend">
               <div class="col-head">
-                <span class="dow">{{ day.weekday }}</span>
-                <span class="dom">{{ day.label }}</span>
+                <span class="col-date">
+                  <span class="dow">{{ day.weekday }}</span>
+                  <span class="dom">{{ day.label }}</span>
+                </span>
+                @if (weather.settings().enabled && store.weather(day.key); as dayWeather) {
+                  <app-weather-tooltip class="col-weather" [weather]="dayWeather" [dayKey]="day.key" />
+                }
               </div>
 
               <div class="col-list" cdkDropList [cdkDropListData]="day.key" (cdkDropListDropped)="drop($event)">

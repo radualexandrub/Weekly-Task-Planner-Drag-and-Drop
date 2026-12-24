@@ -27,6 +27,10 @@ npm run build    # production build in dist/
 - Tasks in a weekday are sorted by time (tasks without a time come last)
 - **JSON export / import**: add only new tasks in weekdays, or update imported weekdays while keeping the other logged weekdays, or replace everything by also removing the logged tasks in the weekdays that are missing from the file; Unscheduled and Common tasks are also included
 - Light / dark theme, based on the Mood Tracker styles (`src/styles.css`)
+- Daily average temperature and simplified weather condition for the current day, fetched without credentials from Open-Meteo and shown in the week views
+- Weather settings in the left navigation drawer let you disable weather requests or search for another location
+- Weather settings use `localStorage["weekly-planner-weather"]`; each fetched day's weather is stored in that date's planner entry and included in JSON exports
+- Open-Meteo data is provided under CC BY 4.0; attribution is shown in the footer and settings drawer
 
 ## Stored format (`localStorage["weekly-planner"]`)
 
@@ -41,7 +45,8 @@ JSON exports use this stored format with `appId: "weekly-planner"` and `version:
       "tasks": [
         { "text": "WFH", "color": "red", "time": "09:00" },
         { "text": "vacuum and mopping", "color": "default", "theme": "Clean" }
-      ]
+      ],
+      "weather": { "condition": "sunny", "temperatureC": 8.4, "location": "Bucharest, Romania" }
     }
   },
   "unscheduled": [{ "text": "Buy a gift", "color": "yellow", "theme": "Shopping" }],
@@ -52,6 +57,9 @@ JSON exports use this stored format with `appId: "weekly-planner"` and `version:
 - `entries` follows the Mood Tracker app format (one entry per day)
 - `time`, `theme`, `done`, and `color` on tasks
 - top-level `unscheduled` list for one-off tasks and `common` list for reusable task templates
+- optional `weather` per day: `condition` (`sunny`, `cloudy`, `rainy`, `snowy`, or `heat`), `temperatureC`, and `location`
+
+Weather uses Open-Meteo's public forecast and geocoding APIs without an API key or account. Forecast requests include the selected coordinates and forecast parameters; location search text is sent only when the user submits a search. Forecasts are stored locally for the date they were requested. The service requests today's average temperature in Celsius and derives a simplified condition from temperature, daily precipitation, snowfall, sunshine, and daylight duration; temperatures above 36 °C are classified as extreme heat. Data attribution: [Open-Meteo](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Project layout
 
