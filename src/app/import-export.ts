@@ -1,5 +1,13 @@
 import { isKey, isRealDate } from './date-utils';
-import { DayEntry, PlannerData, TASK_COLORS, Task, THEMES } from './models';
+import {
+  DayEntry,
+  DayWeather,
+  PlannerData,
+  TASK_COLORS,
+  Task,
+  THEMES,
+  WEATHER_CONDITIONS,
+} from './models';
 
 /** App identifier required for an import file to be accepted. */
 export const EXPORT_APP_ID = 'weekly-planner';
@@ -10,6 +18,7 @@ export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2100;
 const MAX_TEXT = 500;
+const MAX_LOCATION = 100;
 
 /** Strategy used to combine imported days and task lists with planner data. */
 export type ImportMode = 'add' | 'update' | 'overwrite';
@@ -67,19 +76,40 @@ export function normalizeTask(value: unknown): Task | null {
   return task;
 }
 
+/** Validates and bounds the persisted weather metadata on a day entry. */
+export function normalizeWeather(value: unknown): DayWeather | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const source = value as Record<string, unknown>;
+  const condition = WEATHER_CONDITIONS.find((known) => known === source['condition']);
+  if (!condition
+    || typeof source['temperatureC'] !== 'number'
+    || !Number.isFinite(source['temperatureC'])
+    || typeof source['location'] !== 'string') {
+    return null;
+  }
+  return {
+    condition,
+    temperatureC: source['temperatureC'],
+    location: source['location'].slice(0, MAX_LOCATION),
+  };
+}
+
 /**
- * Normalizes a day entry, retaining its valid tasks and primitive metadata.
- * Returns null when the value has no tasks that can be imported.
+ * Normalizes a day entry, retaining valid tasks, weather, and primitive metadata.
+ * Returns null when the value has neither valid tasks nor valid weather.
  */
 export function normalizeEntry(value: unknown): DayEntry | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const source = value as Record<string, unknown>;
-  if (!Array.isArray(source['tasks'])) return null;
-  const tasks = source['tasks'].map(normalizeTask).filter((task): task is Task => task !== null);
-  if (!tasks.length) return null;
+  const tasks = Array.isArray(source['tasks'])
+    ? source['tasks'].map(normalizeTask).filter((task): task is Task => task !== null)
+    : [];
+  const weather = normalizeWeather(source['weather']);
+  if (!tasks.length && !weather) return null;
   const entry: DayEntry = { tasks };
+  if (weather) entry.weather = weather;
   for (const [key, extra] of Object.entries(source)) {
-    if (key !== 'tasks' && key !== 'themes'
+    if (key !== 'tasks' && key !== 'themes' && key !== 'weather'
       && (typeof extra === 'string' || typeof extra === 'number' || typeof extra === 'boolean')) {
       entry[key] = extra;
     }
@@ -205,8 +235,13 @@ export function mergeImport(draft: PlannerData, parsed: ParsedImport, mode: Impo
   if (mode === 'add') {
     for (const importedYear of parsed.years) {
       for (const [date, importedEntry] of Object.entries(importedYear.days)) {
-        if (draft.entries[date]) summary.unchanged++;
-        else {
+        const existing = draft.entries[date];
+        if (existing) {
+          summary.unchanged++;
+          if (!existing.weather && importedEntry.weather) {
+            existing.weather = structuredClone(importedEntry.weather);
+          }
+        } else {
           draft.entries[date] = structuredClone(importedEntry);
           summary.added++;
         }

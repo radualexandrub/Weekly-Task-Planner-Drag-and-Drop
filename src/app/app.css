@@ -310,11 +310,18 @@
 }
 .col-head {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 0.15rem;
   padding: 0.5rem 0.6rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface-header);
+}
+.col-date {
+  display: flex;
+  flex-direction: column;
+}
+.col-weather {
+  margin-left: auto;
 }
 .today .col-head .dow {
   color: var(--primary);

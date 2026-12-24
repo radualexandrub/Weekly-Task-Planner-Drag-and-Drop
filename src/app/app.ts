@@ -1,4 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { Overlay } from '@angular/cdk/overlay';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { addDays, isKey, isoWeek, parseKey, startOfWeek, toKey } from './date-utils';
@@ -9,6 +10,9 @@ import { EXPORT_APP_ID, ImportMode, ImportSummary } from './import-export';
 import { COMMON, INBOX, Task } from './models';
 import { PlannerStore } from './planner-store';
 import { TaskCard } from './task-card';
+import { WeatherTooltip } from './weather-tooltip';
+import { WeatherService } from './weather';
+import { SettingsDrawer } from './dialog/settings-drawer';
 
 interface DayView {
   key: string;
@@ -163,13 +167,16 @@ function buildDays(start: Date): DayView[] {
 
 @Component({
   selector: 'app-root',
-  imports: [CdkDrag, CdkDropList, CdkDropListGroup, TaskCard, Footer],
+  imports: [CdkDrag, CdkDropList, CdkDropListGroup, TaskCard, Footer, WeatherTooltip],
   templateUrl: './app.html',
   styleUrl: './app.css',
+  host: { '(document:visibilitychange)': 'onVisibility()' },
 })
 export class App {
   protected readonly store = inject(PlannerStore);
+  protected readonly weather = inject(WeatherService);
   private readonly dialog = inject(Dialog);
+  private readonly overlay = inject(Overlay);
 
   protected readonly INBOX = INBOX;
   protected readonly COMMON = COMMON;
@@ -232,6 +239,7 @@ export class App {
   private toastTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    void this.weather.refreshToday();
     effect(() => {
       try {
         localStorage.setItem(WEEKS_KEY, String(this.view()));
@@ -245,6 +253,21 @@ export class App {
       } catch {
         /* storage full or blocked: keep working in memory */
       }
+    });
+  }
+
+  protected onVisibility(): void {
+    if (document.visibilityState === 'visible') void this.weather.refreshToday();
+  }
+
+  protected openSettings(): void {
+    this.dialog.open(SettingsDrawer, {
+      positionStrategy: this.overlay.position().global().left('0').top('0'),
+      width: 'min(20rem, 88vw)',
+      height: '100%',
+      maxWidth: '100vw',
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      ariaLabel: 'Settings',
     });
   }
 

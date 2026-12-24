@@ -1,0 +1,47 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+.weather-trigger {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.2rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  opacity: 0.85;
+}
+
+.weather-trigger:hover {
+  background: var(--surface-control);
+  opacity: 1;
+}
+
+.weather-trigger[data-weather='sunny'] { color: var(--task-yellow); }
+.weather-trigger[data-weather='cloudy'] { color: var(--muted); }
+.weather-trigger[data-weather='rainy'] { color: hsl(210 55% 52%); }
+.weather-trigger[data-weather='snowy'] { color: hsl(195 60% 55%); }
+.weather-trigger[data-weather='heat'] { color: var(--task-red); }
+
+.weather-popup {
+  display: flex;
+  max-width: min(22rem, calc(100vw - 1rem));
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.7rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.2);
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.weather-popup span + span {
+  color: var(--muted);
+}

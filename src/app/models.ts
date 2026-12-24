@@ -15,8 +15,18 @@ export interface Task {
   done?: boolean;
 }
 
+export const WEATHER_CONDITIONS = ['sunny', 'cloudy', 'rainy', 'snowy', 'heat'] as const;
+export type WeatherCondition = (typeof WEATHER_CONDITIONS)[number];
+
+export interface DayWeather {
+  condition: WeatherCondition;
+  temperatureC: number;
+  location: string;
+}
+
 export interface DayEntry {
   tasks: Task[];
+  weather?: DayWeather;
   [key: string]: unknown;
 }
 
