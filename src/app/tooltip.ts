@@ -1,18 +1,19 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 import { Component, ElementRef, HostListener, inject, input, signal } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faCloud, faCloudRain, faSnowflake, faSun } from '@fortawesome/free-solid-svg-icons';
+import { faCircleInfo, faCloud, faCloudRain, faSnowflake, faSun } from '@fortawesome/free-solid-svg-icons';
 import { DayWeather, WeatherCondition } from './models';
 
 @Component({
-  selector: 'app-weather-tooltip',
+  selector: 'app-tooltip',
   imports: [CdkConnectedOverlay, CdkOverlayOrigin, FontAwesomeModule],
-  templateUrl: './weather-tooltip.html',
-  styleUrl: './weather-tooltip.css',
+  templateUrl: './tooltip.html',
+  styleUrl: './tooltip.css',
 })
-export class WeatherTooltip {
-  readonly weather = input.required<DayWeather>();
-  readonly dayKey = input.required<string>();
+export class Tooltip {
+  readonly weather = input<DayWeather>();
+  readonly id = input.required<string>();
+  readonly content = input<string>();
   readonly isOpen = signal(false);
   readonly icons = {
     sunny: faSun,
@@ -35,17 +36,25 @@ export class WeatherTooltip {
     return this.icons[condition];
   }
 
-  protected roundedTemperature(): number {
-    return Math.round(this.weather().temperatureC);
+  protected triggerIcon() {
+    const weather = this.weather();
+    return weather ? this.icon(weather.condition) : faCircleInfo;
   }
 
-  protected conditionLabel(): string {
-    const condition = this.weather().condition;
+  protected roundedTemperature(weather: DayWeather): number {
+    return Math.round(weather.temperatureC);
+  }
+
+  protected conditionLabel(weather: DayWeather): string {
+    const condition = weather.condition;
     return condition[0].toUpperCase() + condition.slice(1);
   }
 
   protected description(): string {
-    return `${this.weather().condition}, ${this.roundedTemperature()} degrees Celsius`;
+    const weather = this.weather();
+    return weather
+      ? `${weather.condition}, ${this.roundedTemperature(weather)} degrees Celsius`
+      : this.content() ?? 'No details available';
   }
 
   onPointerDown(event: PointerEvent): void {

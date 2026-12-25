@@ -10,7 +10,7 @@ import { EXPORT_APP_ID, ImportMode, ImportSummary } from './import-export';
 import { COMMON, INBOX, Task } from './models';
 import { PlannerStore } from './planner-store';
 import { TaskCard } from './task-card';
-import { WeatherTooltip } from './weather-tooltip';
+import { Tooltip } from './tooltip';
 import { WeatherService } from './weather';
 import { SettingsDrawer } from './dialog/settings-drawer';
 
@@ -167,7 +167,7 @@ function buildDays(start: Date): DayView[] {
 
 @Component({
   selector: 'app-root',
-  imports: [CdkDrag, CdkDropList, CdkDropListGroup, TaskCard, Footer, WeatherTooltip],
+  imports: [CdkDrag, CdkDropList, CdkDropListGroup, TaskCard, Footer, Tooltip],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: { '(document:visibilitychange)': 'onVisibility()' },
@@ -224,6 +224,9 @@ export class App {
     }
     return days;
   });
+  protected readonly monthCategorySummary = computed(() =>
+    this.categorySummary(this.monthDays().filter((day) => !day.outside).map((day) => day.key)),
+  );
 
   protected readonly title = computed(() =>
     this.view() === 'month'
@@ -231,6 +234,23 @@ export class App {
       : this.weeks()[0].title,
   );
   protected readonly period = computed(() => (this.view() === 'month' ? 'month' : 'week'));
+
+  protected weekCategorySummary(week: WeekView): string {
+    return this.categorySummary(week.days.map((day) => day.key));
+  }
+
+  private categorySummary(dayKeys: readonly string[]): string {
+    const counts = new Map<string, number>();
+    for (const key of dayKeys) {
+      for (const task of this.store.tasks(key)) {
+        if (task.theme) counts.set(task.theme, (counts.get(task.theme) ?? 0) + 1);
+      }
+    }
+    return [...counts]
+      .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))
+      .map(([theme, count]) => `${theme} ${count}`)
+      .join(' · ') || 'No categorized tasks';
+  }
 
   // Drag state: the "previous / next week" drop zones are only shown while dragging
   protected readonly dragging = signal(false);

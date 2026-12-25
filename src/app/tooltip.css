@@ -3,15 +3,18 @@
   align-items: center;
 }
 
-.weather-trigger {
+.tooltip-trigger {
   display: grid;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0.2rem;
   place-items: center;
   border: 0;
   border-radius: 50%;
   background: transparent;
+}
+
+.weather-trigger {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.2rem;
   opacity: 0.85;
 }
 
@@ -25,6 +28,29 @@
 .weather-trigger[data-weather='rainy'] { color: hsl(210 55% 52%); }
 .weather-trigger[data-weather='snowy'] { color: hsl(195 60% 55%); }
 .weather-trigger[data-weather='heat'] { color: var(--task-red); }
+
+.category-trigger {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  opacity: 0.8;
+}
+
+.category-trigger fa-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.category-trigger:hover,
+.category-trigger:focus-visible {
+  background: var(--primary-soft);
+  color: var(--primary);
+  opacity: 1;
+}
 
 .weather-popup {
   display: flex;

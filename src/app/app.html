@@ -21,7 +21,6 @@
   <div class="week-bar">
     <input #jumper type="date" class="jump" aria-label="Go to the date" [value]="anchorKey()" (change)="jump(jumper.value)" />
     <button type="button" class="today-btn" (click)="goToday()">Today</button>
-    <h2>{{ title() }}</h2>
     <!-- Week controls for 1 week, 2 weeks, and month view -->
     <div class="week-controls">
       <div class="segmented" role="group" aria-label="Planner view">
@@ -120,6 +119,11 @@
 
     <!-- Show month view if selected -->
     @if (view() === 'month') {
+      <h2 class="week-label month-label">{{ title() }} <app-tooltip
+        class="category-tooltip"
+        [id]="'month-' + anchorKey()"
+        [content]="monthCategorySummary()"
+      /></h2>
       <div class="month-scroll">
         <div class="month">
           @for (name of weekdayNames; track name) {
@@ -157,9 +161,11 @@
       <!-- Show week(s) view -->
     } @else {
       @for (week of weeks(); track week.key; let first = $first; let last = $last) {
-        @if (!first) {
-          <h3 class="week-label">{{ week.title }}</h3>
-        }
+        <h2 class="week-label">{{ week.title }} <app-tooltip
+          class="category-tooltip"
+          [id]="'week-' + week.key"
+          [content]="weekCategorySummary(week)"
+        /></h2>
 
         <div class="board">
           @if (first) {
@@ -178,7 +184,7 @@
                   <span class="dom">{{ day.label }}</span>
                 </span>
                 @if (weather.settings().enabled && store.weather(day.key); as dayWeather) {
-                  <app-weather-tooltip class="col-weather" [weather]="dayWeather" [dayKey]="day.key" />
+                  <app-tooltip class="col-weather" [weather]="dayWeather" [id]="'weather-' + day.key" />
                 }
               </div>
 

@@ -133,9 +133,20 @@
   color: var(--font-opposite-color);
 }
 .week-label {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
   margin: 1.25rem 0 0.5rem;
   color: var(--primary);
   font-size: 1.05rem;
+  line-height: 1.4rem;
+}
+.week-label app-tooltip {
+  display: inline-flex;
+  align-self: center;
+}
+.month-label {
+  margin-top: 0;
 }
 
 /* "+" buttons: faint until hovered */
