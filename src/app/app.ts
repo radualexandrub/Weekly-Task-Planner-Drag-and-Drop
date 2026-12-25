@@ -5,6 +5,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { addDays, isKey, isoWeek, parseKey, startOfWeek, toKey } from './date-utils';
 import { TaskDialog, TaskDialogData, TaskDialogResult } from './dialog/task-dialog';
 import { ImportDialog, ImportDialogResult } from './dialog/import-dialog';
+import { UnfinishedDialog, UnfinishedDialogData, UnfinishedDialogResult } from './dialog/unfinished-dialog';
 import { Footer } from './footer';
 import { EXPORT_APP_ID, ImportMode, ImportSummary } from './import-export';
 import { COMMON, INBOX, Task } from './models';
@@ -150,8 +151,7 @@ function weekLabel(start: Date): string {
 }
 
 /** Builds the seven weekday columns and their date-specific display state. */
-function buildDays(start: Date): DayView[] {
-  const todayKey = toKey(new Date());
+function buildDays(start: Date, todayKey: string): DayView[] {
   return Array.from({ length: 7 }, (_, i) => {
     const date = addDays(start, i);
     const key = toKey(date);
@@ -192,11 +192,13 @@ export class App {
   protected readonly view = signal<View>(initialView());
   protected readonly showCommon = signal(initialShowCommon());
   protected readonly importStatus = signal('');
+  protected readonly today = signal(toKey(new Date()));
+  protected readonly unfinished = computed(() => this.store.unfinishedBefore(this.today()));
 
   protected readonly weeks = computed<WeekView[]>(() =>
     Array.from({ length: this.view() === 2 ? 2 : 1 }, (_, i) => {
       const start = addDays(this.weekStart(), 7 * i);
-      return { key: toKey(start), title: weekLabel(start), days: buildDays(start) };
+      return { key: toKey(start), title: weekLabel(start), days: buildDays(start, this.today()) };
     }),
   );
 
@@ -206,7 +208,7 @@ export class App {
     const start = startOfWeek(new Date(a.getFullYear(), a.getMonth(), 1));
     const end = addDays(startOfWeek(new Date(a.getFullYear(), a.getMonth() + 1, 0)), 6);
     const lastDate = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate();
-    const todayKey = toKey(new Date());
+    const todayKey = this.today();
     const days: MonthDay[] = [];
     for (let d = start; d <= end; d = addDays(d, 1)) {
       const key = toKey(d);
@@ -255,6 +257,7 @@ export class App {
   // Drag state: the "previous / next week" drop zones are only shown while dragging
   protected readonly dragging = signal(false);
   protected readonly toast = signal<ToastMessage | null>(null);
+  protected readonly toastUndoable = signal(false);
   private justDragged = false;
   private toastTimer?: ReturnType<typeof setTimeout>;
 
@@ -277,7 +280,10 @@ export class App {
   }
 
   protected onVisibility(): void {
-    if (document.visibilityState === 'visible') void this.weather.refreshToday();
+    if (document.visibilityState === 'visible') {
+      this.today.set(toKey(new Date()));
+      void this.weather.refreshToday();
+    }
   }
 
   protected openSettings(): void {
@@ -358,7 +364,7 @@ export class App {
 
   protected deleteTask(key: string, index: number): void {
     const task = this.store.removeTask(key, index);
-    if (task) this.showToast('Task deleted', { key, index, task });
+    if (task) this.showToast('Task deleted', false, { key, index, task });
   }
 
   protected markTaskDone(key: string, index: number): void {
@@ -373,10 +379,22 @@ export class App {
     this.store.restoreTask(undo.key, undo.index, undo.task);
   }
 
-  private showToast(message: string, undo?: UndoDelete): void {
+  protected undoResolution(): void {
+    if (!this.store.canUndo()) return;
+    clearTimeout(this.toastTimer);
+    this.store.undo();
+    this.toast.set(null);
+    this.toastUndoable.set(false);
+  }
+
+  private showToast(message: string, undoable = false, undo?: UndoDelete): void {
     clearTimeout(this.toastTimer);
     this.toast.set({ message, undo });
-    this.toastTimer = setTimeout(() => this.toast.set(null), undo ? 5000 : 3500);
+    this.toastUndoable.set(undoable);
+    this.toastTimer = setTimeout(() => {
+      this.toast.set(null);
+      this.toastUndoable.set(false);
+    }, undoable ? 8000 : undo ? 5000 : 3500);
   }
 
   /**
@@ -518,6 +536,23 @@ export class App {
     });
   }
 
+  protected openUnfinished(): void {
+    const ref = this.dialog.open<UnfinishedDialogResult, UnfinishedDialogData>(UnfinishedDialog, {
+      data: { tasks: this.unfinished(), todayKey: this.today() },
+      backdropClass: 'cdk-overlay-dark-backdrop',
+      ariaLabel: 'Unfinished tasks',
+    });
+    ref.closed.subscribe((result) => {
+      if (!result) return;
+      this.store.resolvePast(result.picked, result.action);
+      const count = numberOfdays(result.picked.length, 'task');
+      const message = result.action === 'done'
+        ? `${count} marked done`
+        : `${count} moved to ${result.action === 'today' ? 'today' : 'Unscheduled'}`;
+      this.showToast(message, true);
+    });
+  }
+
   // ---- Dialog ----
   protected openAdd(key: string): void {
     this.open({ key });
@@ -537,7 +572,7 @@ export class App {
     ref.closed.subscribe((result) => {
       if (result?.deleted) {
         const { key, index, task } = result.deleted;
-        this.showToast('Task deleted', { key, index, task });
+        this.showToast('Task deleted', false, { key, index, task });
       }
     });
   }

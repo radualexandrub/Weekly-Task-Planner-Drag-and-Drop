@@ -202,6 +202,7 @@
 }
 .inbox-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
 }
@@ -462,6 +463,14 @@
   background: var(--font-opposite-color);
   color: var(--primary);
   font-weight: 600;
+}
+.toast-notif button.undo-action {
+  padding: 0.2rem 0.1rem;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 .toast-notif button:hover {
   filter: brightness(0.92);

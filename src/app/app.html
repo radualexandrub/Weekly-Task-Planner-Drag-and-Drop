@@ -50,6 +50,11 @@
           <button type="button" class="pill-toggle" [class.active]="showCommon()" [attr.aria-pressed]="showCommon()" (click)="toggleCommon()">
             Common tasks <span class="count">{{ store.tasks(COMMON).length }}</span>
           </button>
+          @if (unfinished().length) {
+            <button type="button" class="pill-toggle" (click)="openUnfinished()">
+              Unfinished <span class="count">{{ unfinished().length }}</span>
+            </button>
+          }
           <button type="button" class="add-btn round" title="Add unscheduled task" aria-label="Add unscheduled task" (click)="openAdd(INBOX)">
             +
           </button>
@@ -251,6 +256,9 @@
     <span>{{ toast()?.message }}</span>
     @if (toast()?.undo) {
       <button type="button" class="strong" (click)="undoDelete()">Undo</button>
+    }
+    @if (toastUndoable() && store.canUndo()) {
+      <button type="button" class="undo-action" (click)="undoResolution()">Undo</button>
     }
   </div>
 }

@@ -1,9 +1,18 @@
-import { Injectable, effect, signal } from '@angular/core';
+import { Injectable, computed, effect, signal } from '@angular/core';
+import { isRealDate, toKey } from './date-utils';
 import { COMMON, DayWeather, INBOX, PlannerData, Task, THEMES } from './models';
 import { ImportMode, ImportSummary, ParsedImport, mergeImport } from './import-export';
 
 const STORAGE_KEY = 'weekly-planner';
 const NO_TASKS: readonly Task[] = [];
+
+export interface PastTask {
+  key: string;
+  index: number;
+  task: Task;
+}
+
+export type ResolveAction = 'today' | 'inbox' | 'done';
 
 const byTime = (a: Task, b: Task): number =>
   a.time && b.time ? a.time.localeCompare(b.time) : a.time ? -1 : b.time ? 1 : 0;
@@ -42,6 +51,8 @@ function load(): PlannerData {
 @Injectable({ providedIn: 'root' })
 export class PlannerStore {
   private readonly data = signal<PlannerData>(load());
+  private readonly undoState = signal<PlannerData | null>(null);
+  readonly canUndo = computed(() => this.undoState() !== null);
 
   constructor() {
     effect(() => {
@@ -70,6 +81,53 @@ export class PlannerStore {
     if (key === INBOX) return this.data().unscheduled;
     if (key === COMMON) return this.data().common;
     return this.data().entries[key]?.tasks ?? NO_TASKS;
+  }
+
+  unfinishedBefore(todayKey: string): PastTask[] {
+    return Object.entries(this.data().entries)
+      .filter(([key]) => isRealDate(key) && key < todayKey)
+      .sort(([a], [b]) => b.localeCompare(a))
+      .flatMap(([key, entry]) =>
+        entry.tasks
+          .map((task, index) => ({ key, index, task }))
+          .filter(({ task }) => !task.done),
+      );
+  }
+
+  resolvePast(picked: PastTask[], action: ResolveAction): void {
+    if (!picked.length) return;
+    const before = structuredClone(this.data());
+    this.mutate((d) => {
+      const byDay = new Map<string, Set<number>>();
+      for (const pastTask of picked) {
+        const indexes = byDay.get(pastTask.key) ?? new Set<number>();
+        indexes.add(pastTask.index);
+        byDay.set(pastTask.key, indexes);
+      }
+
+      const moved: Task[] = [];
+      for (const [key, indexes] of byDay) {
+        const day = d.entries[key];
+        if (!day) continue;
+        if (action === 'done') {
+          for (const index of indexes) {
+            const task = day.tasks[index];
+            if (task) task.done = true;
+          }
+        } else {
+          moved.push(...day.tasks.filter((_, index) => indexes.has(index)));
+          day.tasks = day.tasks.filter((_, index) => !indexes.has(index));
+        }
+      }
+      if (moved.length) this.list(d, action === 'today' ? toKey(new Date()) : INBOX).push(...moved);
+    });
+    this.undoState.set(before);
+  }
+
+  undo(): void {
+    const previous = this.undoState();
+    if (previous) this.data.set(previous);
+    this.undoState.set(null);
   }
 
   weather(key: string): DayWeather | undefined {
@@ -146,6 +204,7 @@ export class PlannerStore {
   }
 
   private mutate(change: (d: PlannerData) => unknown): void {
+    this.undoState.set(null);
     const next = structuredClone(this.data());
     change(next);
     next.unscheduled.sort(byTheme); // grouped by category, then by time

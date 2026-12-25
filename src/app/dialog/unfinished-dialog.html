@@ -1,0 +1,48 @@
+<header class="frame-head">
+  <div>
+    <h2>Unfinished tasks</h2>
+    <p>{{ data.tasks.length }} unfinished task{{ data.tasks.length === 1 ? '' : 's' }} from past days</p>
+  </div>
+  <button type="button" class="close" aria-label="Close unfinished tasks" (click)="cancel()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+</header>
+
+<div class="frame-body">
+  <div class="selection-tools">
+    <span>{{ selectedTasks().length }} selected</span>
+    <div>
+      <button type="button" (click)="selectAll()">Select all</button>
+      <button type="button" (click)="selectNone()">Select none</button>
+    </div>
+  </div>
+
+  @for (group of groups(); track group.key) {
+    <section class="day-group">
+      <h3>{{ group.label }}</h3>
+      @for (item of group.tasks; track taskId(item)) {
+        <label class="unfinished-row">
+          <input
+            type="checkbox"
+            [checked]="selected().has(taskId(item))"
+            (change)="onCheckboxChange(taskId(item), $event)"
+          />
+          @if (item.task.time) {
+            <span class="time">{{ item.task.time }}</span>
+          }
+          <span class="task-text" [attr.data-color]="item.task.color">{{ item.task.text }}</span>
+          @if (item.task.theme) {
+            <span class="category">{{ item.task.theme }}</span>
+          }
+        </label>
+      }
+    </section>
+  }
+</div>
+
+<footer class="frame-foot">
+  <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+  <button type="button" class="secondary" [disabled]="!selectedTasks().length" (click)="submit('done')">Mark done</button>
+  <button type="button" class="secondary" [disabled]="!selectedTasks().length" (click)="submit('inbox')">Move to Unscheduled</button>
+  <button type="button" class="primary" [disabled]="!selectedTasks().length" (click)="submit('today')">Move to today</button>
+</footer>

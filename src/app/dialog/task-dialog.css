@@ -62,7 +62,6 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.8rem 1.25rem;
-  border-top: 1px solid var(--border);
 }
 .spacer {
   flex: 1;
@@ -102,7 +101,6 @@ select {
 .task-row {
   margin-bottom: 0.75rem;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border);
 }
 .line {
   display: flex;
