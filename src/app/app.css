@@ -232,16 +232,21 @@
   font-weight: 400;
 }
 .inbox-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  columns: 13.5rem;
+  column-gap: 0.4rem;
   min-height: 3.4rem;
-  padding: 0.4rem;
+  padding: 0.4rem 0.4rem 0;
   border: 1px dashed var(--border);
   border-radius: 6px;
 }
 .inbox-list app-task-card {
-  flex: 0 1 13.5rem;
+  display: block;
+  break-inside: avoid;
+  margin-bottom: 0.4rem;
+}
+.inbox-list:has(.empty) {
+  display: flex;
+  padding-bottom: 0.4rem;
 }
 .empty {
   margin: auto;
