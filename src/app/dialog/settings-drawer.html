@@ -40,6 +40,37 @@
       }
     </ul>
   }
+
+  <section class="past-weather" aria-labelledby="past-weather-heading">
+    <h3 id="past-weather-heading">Past weather</h3>
+    <label for="weather-month">Month to retrieve</label>
+    <input id="weather-month" type="month" min="2022-01" [max]="currentMonth" [disabled]="busy()"
+           [value]="month()" (change)="updateMonth($event)" />
+    <p class="past-weather-info">
+      {{ missing() }} past day{{ missing() === 1 ? '' : 's' }} without weather · uses
+      {{ placeLabel(weather.settings().location) }}
+    </p>
+    <button type="button" class="retrieve-button"
+            [disabled]="busy() || missing() === 0 || !weather.settings().enabled || month() < '2022-01'"
+            (click)="retrievePastWeather()">
+      {{ busy() ? 'Retrieving…' : 'Retrieve past weather' }}
+    </button>
+    @if (result(); as pastResult) {
+      <div class="past-weather-result" role="status">
+        @if (pastResult.added > 0 || pastResult.failed) {
+          <span>Added weather for {{ pastResult.added }} day{{ pastResult.added === 1 ? '' : 's' }}.</span>
+        } @else {
+          <span>No data available for these days.</span>
+        }
+        @if (pastResult.failed) {
+          <span>Some days couldn't be retrieved. Try again to request only the missing ones.</span>
+        }
+        @if (pastResult.added > 0 && store.canUndo()) {
+          <button type="button" class="undo-past-weather" (click)="undoPastWeather()">Undo</button>
+        }
+      </div>
+    }
+  </section>
 </section>
 
 <footer class="drawer-foot">

@@ -138,6 +138,18 @@ export class PlannerStore {
     this.mutate((d) => { (d.entries[key] ??= { tasks: [] }).weather = weather; });
   }
 
+  /** Adds missing weather data only to unpopulated days and makes the batch undoable. */
+  addWeather(days: [string, DayWeather][]): number {
+    const fresh = days.filter(([key]) => !this.weather(key));
+    if (!fresh.length) return 0;
+    const before = structuredClone(this.data());
+    this.mutate((d) => {
+      for (const [key, weather] of fresh) (d.entries[key] ??= { tasks: [] }).weather = weather;
+    });
+    this.undoState.set(before);
+    return fresh.length;
+  }
+
   addTasks(key: string, tasks: Task[]): void {
     this.mutate((d) => this.list(d, key).push(...tasks));
   }

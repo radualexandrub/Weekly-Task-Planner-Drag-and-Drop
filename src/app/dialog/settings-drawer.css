@@ -139,6 +139,62 @@
 .results button:hover { background: var(--surface-control); }
 .results button span { color: var(--muted); font-size: 0.8rem; }
 
+/* Retrieve past weather section in settings drawer */
+.past-weather {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.past-weather h3 {
+  margin-top: 0;
+}
+.past-weather > label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.past-weather > input {
+  width: 100%;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.past-weather-info,
+.past-weather-result {
+  margin: 0.6rem 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.past-weather-result {
+  display: grid;
+  gap: 0.35rem;
+}
+.retrieve-button,
+.undo-past-weather {
+  padding: 0.4rem 0.65rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--primary);
+  color: var(--font-opposite-color);
+}
+.retrieve-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.undo-past-weather {
+  justify-self: start;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary);
+}
+
+/* Drawer footer at bottom */
 .drawer-foot {
   padding: 0.75rem 1rem;
   border-top: 1px solid var(--border);

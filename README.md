@@ -28,7 +28,8 @@ npm run build    # production build in dist/
 - **JSON export / import**: add only new tasks in weekdays, or update imported weekdays while keeping the other logged weekdays, or replace everything by also removing the logged tasks in the weekdays that are missing from the file; Unscheduled and Common tasks are also included
 - Light / dark theme, based on the Mood Tracker styles (`src/styles.css`)
 - Daily average temperature and simplified weather condition for the current day, fetched without credentials from Open-Meteo and shown in the week views
-- Weather settings in the left navigation drawer let you disable weather requests or search for another location
+- Settings → Weather settings in the left navigation drawer let you disable weather requests or search for another location
+- Settings → Past weather: fill in missing weather for any month since 2022
 - Weather settings use `localStorage["weekly-planner-weather"]`; each fetched day's weather is stored in that date's planner entry and included in JSON exports
 - Open-Meteo data is provided under CC BY 4.0; attribution is shown in the footer and settings drawer
 
