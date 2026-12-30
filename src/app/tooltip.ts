@@ -1,5 +1,5 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, ElementRef, HostListener, inject, input, signal } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCircleInfo, faCloud, faCloudRain, faSnowflake, faSun } from '@fortawesome/free-solid-svg-icons';
 import { DayWeather, WeatherCondition } from './models';
@@ -29,7 +29,6 @@ export class Tooltip {
     { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -6 },
   ];
 
-  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private lastPointerType: string | null = null;
 
   protected icon(condition: WeatherCondition) {
@@ -76,14 +75,11 @@ export class Tooltip {
     this.lastPointerType = null;
   }
 
-  @HostListener('document:click', ['$event'])
-  closeOnOutsideClick(event: MouseEvent): void {
-    const target = event.target;
-    if (target instanceof Node && !this.element.nativeElement.contains(target)) this.isOpen.set(false);
+  closeOnOutsideClick(): void {
+    this.isOpen.set(false);
   }
 
-  @HostListener('document:keydown.escape')
-  closeOnEscape(): void {
-    this.isOpen.set(false);
+  onOverlayKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') this.isOpen.set(false);
   }
 }

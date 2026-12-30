@@ -16,7 +16,9 @@
 <ng-template cdkConnectedOverlay
              [cdkConnectedOverlayOrigin]="trigger"
              [cdkConnectedOverlayOpen]="isOpen()"
-             [cdkConnectedOverlayPositions]="positions">
+             [cdkConnectedOverlayPositions]="positions"
+             (overlayOutsideClick)="closeOnOutsideClick()"
+             (overlayKeydown)="onOverlayKeydown($event)">
   <div class="weather-popup" role="tooltip" [id]="'tooltip-' + id()"
        (click)="$event.stopPropagation()">
     @if (weather(); as dayWeather) {
