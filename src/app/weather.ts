@@ -65,7 +65,7 @@ function dailyNumber(daily: Record<string, unknown>, key: string, index: number)
 
 /** Classifies a daily forecast, prioritizing extreme heat, snow, then rain. */
 function toCondition(daily: Record<string, unknown>, index: number, temperatureC: number): WeatherCondition {
-  if (temperatureC > 36) return 'heat';
+  if (temperatureC >= 28) return 'heat'; // average daily temperature of 28°C considered as heat wave
   if (dailyNumber(daily, 'snowfall_sum', index) >= 0.5) return 'snowy';
   if (dailyNumber(daily, 'precipitation_sum', index) >= 1) return 'rainy';
   const daylight = dailyNumber(daily, 'daylight_duration', index);

@@ -198,12 +198,15 @@ export class PlannerStore {
   }
 
   /** Drag from Common reusable tasks: the template stays (and does not get deleted), 
-   * the target (task moved to weekdays or unscheduled) gets a clean copy */
+   * the target (task moved to weekdays or unscheduled) gets a clean copy.
+   * Note that tasks from Common cannot be marked as done, therefore method
+   * can be reused for other tasks duplication while removing their time */
   copyTask(fromKey: string, fromIndex: number, toKey: string, toIndex: number): void {
     this.mutate((d) => {
       const source = this.list(d, fromKey)[fromIndex];
       if (!source) return;
       const copy = structuredClone(source);
+      if (copy.done) delete copy.time;
       delete copy.done;
       this.list(d, toKey).splice(toIndex, 0, copy);
     });

@@ -117,6 +117,12 @@ export class TaskDialog {
     this.ref.close(task ? { deleted: { key: this.data.key, index: this.data.index, task } } : undefined);
   }
 
+  protected duplicate(): void {
+    if (this.data.index === undefined) return;
+    this.store.copyTask(this.data.key, this.data.index, this.data.key, this.data.index + 1);
+    this.ref.close();
+  }
+
   protected cancel(): void {
     this.ref.close();
   }
