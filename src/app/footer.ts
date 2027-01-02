@@ -33,6 +33,10 @@ export class Footer implements OnInit {
   accentColor = 'hsl(14, 28%, 32%)';
   private readonly theme = signal<Theme>(initialTheme());
 
+  getCurrentYear(): number {
+    return new Date().getFullYear();
+  }
+
   openAppsFromAuthor(event: MouseEvent): void {
     event.preventDefault();
     this.dialog.open(AppsFromAuthorDialog, {
